@@ -5232,7 +5232,7 @@
   // CAR BODY SHAPES (top-down)
   // ---------------------------------------------------------
 
-  const CAR_TOP_BASES = ["img/cars/top/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@8996b9d777e5e8723f2a35c575becb66279e809d/img/cars/top/"];
+  const CAR_TOP_BASES = ["img/cars/top/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@ba4862053f7f40beee72985a7451e19d68ca9006/img/cars/top/"];
   const carTopImgCache = new Map();
   const carTopTintCache = new Map();
 
@@ -6946,7 +6946,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.8 BIGGER SPRITES";
+  const BUILD_TAG = "v3.4.9 SHINGO";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

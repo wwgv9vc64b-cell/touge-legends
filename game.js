@@ -1,8 +1,10 @@
 /* =========================================================
    TOUGE LEGENDS — TOP-DOWN ARCADE ENGINE
    Version 3.3 "SOUND + STORY + TRAFFIC"
-   - NEW: engine + tire audio and a synth eurobeat radio
-     (pure WebAudio, no files). Both toggleable in settings.
+   - NEW: engine + tire audio and a built-in RACE RADIO
+     (15 CC0 eurobeat-style tracks in music/, random song per
+     race, starts at GO!, fades near the finish, races only,
+     toggleable; optional custom RADIO URL overrides it).
    - NEW: traffic on Endless/Practice (toggle, pays bonus
      money in Endless when ON).
    - NEW: difficulty setting (easy/normal/hard).
@@ -539,33 +541,80 @@
   }
 
   // ---------------------------------------------------------
-  // RACE RADIO — real music from a URL you choose, races only.
-  // Settings → paste a direct audio link (.mp3 / stream URL).
-  // Plays ONLY on the race screen and ONLY when MUSIC is ON.
+  // RACE RADIO — built-in CC0 eurobeat-style playlist (music/
+  // bgm_XX.ogg). Random song each race, starts the moment the
+  // 3-2-1 hits GO!, fades out near the finish line. Plays ONLY
+  // on the race screen and ONLY when MUSIC is ON. A custom
+  // RADIO URL in settings overrides the playlist.
   // ---------------------------------------------------------
 
+  const BGM_TRACKS = [
+    "bgm_01.ogg", "bgm_02.ogg", "bgm_03.ogg", "bgm_04.ogg", "bgm_05.ogg",
+    "bgm_06.ogg", "bgm_07.ogg", "bgm_08.ogg", "bgm_09.ogg", "bgm_10.ogg",
+    "bgm_11.ogg", "bgm_12.ogg", "bgm_13.ogg", "bgm_14.ogg", "bgm_15.ogg"
+  ];
+  const BGM_BASE = "https://wwgv9vc64b-cell.github.io/touge-legends/music/";
+
   let radioEl = null;
+  let radioTrack = null;
+
+  function radioShouldPlay() {
+    return currentScreen === "race-screen" && !!data.settings.music &&
+      race.active && !race.paused && !race.finished && race.countdown <= 0;
+  }
+
+  function radioVolume() {
+    let vol = 0.45;
+    if (race.mode === "endless" || !race.distance) return vol;
+    const len = currentCourse().length || 1;
+    const progress = clamp(race.distance / len, 0, 1);
+    if (progress > 0.7) vol *= clamp(1 - (progress - 0.7) / 0.25, 0, 1);
+    return vol;
+  }
 
   function updateRadio() {
-    const url = (data.settings.radioUrl || "").trim();
-    const shouldPlay = currentScreen === "race-screen" && !!data.settings.music && !!url;
-    if (!shouldPlay) {
-      if (radioEl && !radioEl.paused) radioEl.pause();
+    if (!radioShouldPlay()) {
+      if (radioEl) {
+        radioEl.pause();
+        radioEl = null;
+      }
+      radioTrack = null;
       return;
     }
     if (!radioEl) {
+      const custom = (data.settings.radioUrl || "").trim();
+      let src;
+      let track = null;
+      if (custom) {
+        src = custom;
+      } else {
+        track = BGM_TRACKS[Math.floor(Math.random() * BGM_TRACKS.length)];
+        radioTrack = track;
+        src = "music/" + track;
+      }
       try {
-        radioEl = new Audio(url);
+        radioEl = new Audio(src);
         radioEl.loop = true;
-        radioEl.volume = 0.45;
+        radioEl._track = track;
       } catch (error) {
         radioEl = null;
         return;
       }
-    } else if (radioEl.src !== url) {
-      radioEl.src = url;
+      radioEl.addEventListener("error", () => {
+        if (radioEl && radioEl._track && !radioEl._fallbackTried) {
+          radioEl._fallbackTried = true;
+          radioEl.src = BGM_BASE + radioEl._track;
+          const p = radioEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else if (radioEl) {
+          radioEl.pause();
+          radioEl = null;
+        }
+      });
     }
-    radioEl.volume = 0.45;
+    try {
+      radioEl.volume = radioVolume();
+    } catch (error) {}
     const p = radioEl.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
   }
@@ -1561,9 +1610,9 @@
         <div class="setting-row"><label>ENGINE + TIRE SOUND</label>
           <select id="setting-sound"><option value="on">ON</option><option value="off">OFF</option></select></div>
         <div class="setting-row"><label>RACE MUSIC</label>
-          <select id="setting-music"><option value="on">ON — your radio during races</option><option value="off">OFF — engine sound only</option></select></div>
-        <div class="setting-row"><label>RADIO URL (DIRECT .MP3 / STREAM LINK)</label>
-          <div><input id="setting-radio-url" type="text" placeholder="https://example.com/song.mp3" style="width:230px;padding:8px;background:#10161f;border:1px solid #455168;color:#fff;font:11px Rajdhani;">
+          <select id="setting-music"><option value="on">ON — built-in radio plays during races</option><option value="off">OFF — engine sound only</option></select></div>
+        <div class="setting-row"><label>RADIO URL (OPTIONAL — OVERRIDES BUILT-IN SONGS)</label>
+          <div><input id="setting-radio-url" type="text" placeholder="Leave empty to use the built-in playlist" style="width:230px;padding:8px;background:#10161f;border:1px solid #455168;color:#fff;font:11px Rajdhani;">
           <button type="button" id="radio-url-save" style="padding:8px 12px;border:1px solid #455168;background:#1c2534;color:#ffd000;font:10px Orbitron;cursor:pointer;margin-left:8px;">SET</button></div></div>
       </div>
       <h3 class="subheading">SAVE DATA</h3>
@@ -2374,7 +2423,7 @@
         updateRadio();
         flashSaved();
         if (data.settings.radioUrl) {
-          alert("Radio set! It plays ONLY during races, and only when RACE MUSIC is ON.");
+          alert("Radio URL saved! It overrides the built-in playlist and plays ONLY during races when RACE MUSIC is ON. Leave it empty to use the built-in songs.");
         }
       }
       return;
@@ -6356,6 +6405,12 @@
       updateEngineAudio();
     } catch (error) {
       audio.ctx = null;
+    }
+
+    try {
+      updateRadio();
+    } catch (error) {
+      radioEl = null;
     }
 
     race.animationFrame = requestAnimationFrame(loop);

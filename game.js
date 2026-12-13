@@ -3987,26 +3987,35 @@
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
     race.screams.forEach(s => {
-      const t = s.life / s.maxLife;
-      const alpha = t > 0.75 ? (1 - t) * 4 : Math.min(1, t * 3);
-      ctx.globalAlpha = clamp(alpha, 0, 1);
-      const size = 30 * s.scale;
-      ctx.font = "900 " + size + 'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
+      const age = 1 - s.life / s.maxLife;
+      const pop = age < 0.16 ? 0.5 + (age / 0.16) * 0.5 : 1;
+      const fade = s.life < 0.28 ? s.life / 0.28 : 1;
+      ctx.globalAlpha = clamp(fade, 0, 1);
       const chars = s.text.split("");
-      const step = size * 0.86;
-      const startX = s.x - ((chars.length - 1) * step) / 2;
+      const base = 36 * s.scale * pop;
+      const sizes = chars.map((ch, i) => base * (0.6 + (i / Math.max(1, chars.length - 1)) * 0.8));
+      let total = 0;
+      sizes.forEach(sz => { total += sz * 0.7; });
+      let cx = s.x - total / 2;
       chars.forEach((ch, i) => {
+        const sz = sizes[i];
         ctx.save();
-        ctx.translate(startX + i * step, s.y + Math.sin(i * 1.7 + s.life * 9) * 3);
-        ctx.rotate(s.rot + (i % 2 ? 0.15 : -0.17));
-        ctx.transform(1, 0, -0.18, 1, 0, 0);
-        ctx.lineWidth = Math.max(3, size * 0.16);
+        ctx.translate(cx + sz * 0.35, s.y + (i % 2 ? sz * 0.16 : -sz * 0.12) + Math.sin(i * 2.1 + age * 6) * 2);
+        ctx.rotate(s.rot + (i % 2 ? 0.24 : -0.28) + Math.sin(i * 3.3) * 0.07);
+        ctx.transform(1, 0, -0.24, 1, 0, 0);
+        ctx.font = "900 " + sz + 'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
+        ctx.lineWidth = sz * 0.3;
+        ctx.strokeStyle = "rgba(35,35,40,0.5)";
+        ctx.strokeText(ch, sz * 0.05, sz * 0.06);
+        ctx.lineWidth = sz * 0.19;
         ctx.strokeStyle = "#0a0a0a";
         ctx.strokeText(ch, 0, 0);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(ch, 0, 0);
         ctx.restore();
+        cx += sz * 0.7;
       });
     });
     ctx.restore();
@@ -4368,14 +4377,14 @@
       if (race.screamCooldown <= 0 && Math.abs(race.smCurv || 0) > 0.034 && race.speed > 45) {
         race.screams.push({
           text: "\u30AE\u30E3\u30A1\u30A1\u30A1",
-          x: W / 2 + random(-55, 55),
-          y: PLAYER_SCREEN_Y - 85 - random(0, 40),
-          vx: random(-28, 28),
-          vy: -52,
-          life: 0.9,
-          maxLife: 0.9,
-          rot: random(-0.2, 0.2),
-          scale: random(0.85, 1.1)
+          x: W * 0.74 + random(-26, 26),
+          y: H * 0.38 + random(-22, 22),
+          vx: random(-18, 8),
+          vy: random(-36, -14),
+          life: 1.0,
+          maxLife: 1.0,
+          rot: random(-0.1, 0.1),
+          scale: random(0.9, 1.15)
         });
         race.screamCooldown = 1.1 + Math.random() * 0.5;
       }
@@ -7026,7 +7035,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.15 DRIFT SCREAM";
+  const BUILD_TAG = "v3.4.16 RAREGAKI";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

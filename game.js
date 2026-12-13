@@ -5387,7 +5387,7 @@
 
     const topSprite = getTintedCarSprite(model, color);
     if (topSprite) {
-      const k = 76 / Math.max(topSprite.width, topSprite.height);
+      const k = 92 / Math.max(topSprite.width, topSprite.height);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(topSprite, -topSprite.width * k / 2, -topSprite.height * k / 2, topSprite.width * k, topSprite.height * k);
       ctx.restore();
@@ -6946,7 +6946,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.7 SPRITE PIN";
+  const BUILD_TAG = "v3.4.8 BIGGER SPRITES";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

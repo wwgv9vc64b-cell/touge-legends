@@ -1549,8 +1549,30 @@
       .car-option .garage-car-info strong { display:block; font-size:13px; }
       .car-option .garage-car-info span { display:block; font-size:11px; opacity:.85; }
       .car-option.selected { border-color:#ff8500 !important; }
-      .car-buy-btn { margin-top:8px; padding:8px 22px; border:1px solid #2f7a3d; background:#173321; color:#7dff9b; font:11px Orbitron; letter-spacing:2px; cursor:pointer; }
-      .car-buy-btn:hover { background:#1e4529; }
+      .car-buy-btn { margin-top:8px; padding:10px 26px; border:1px solid #ffb13b; background:var(--orange); color:#1a1206; font:12px Orbitron; font-weight:800; letter-spacing:2px; cursor:pointer; transition:transform .08s ease, filter .12s ease; box-shadow:0 4px 14px rgba(255,133,0,.35); }
+      .car-buy-btn:hover { filter:brightness(1.12); }
+      .car-buy-btn:active { transform:scale(.94); filter:brightness(.9); }
+      .car-buy-btn.buy-flash { animation:buyflash .5s ease; }
+      @keyframes buyflash { 0% { filter:brightness(2.4); } 100% { filter:brightness(1); } }
+      .car-req-box { margin:12px 0 4px; padding:10px 12px; background:rgba(8,12,19,.55); border:1px solid rgba(140,160,190,.25); border-radius:4px; font-size:11px; line-height:1.8; text-align:left; color:#c4cedb; }
+      .car-req-box strong { color:#ffd000; }
+      .modal-overlay { position:fixed; inset:0; background:rgba(5,8,12,.8); display:flex; align-items:center; justify-content:center; z-index:9999; animation:modalin .16s ease; }
+      @keyframes modalin { from { opacity:0; } to { opacity:1; } }
+      .buy-modal { width:min(92vw,430px); background:linear-gradient(160deg,#1a2433,#10151e); border:1px solid #3a4658; border-top:3px solid var(--orange); border-radius:6px; padding:20px; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+      .buy-modal h3 { font:15px Orbitron; color:var(--orange); letter-spacing:1px; margin:0 0 14px; }
+      .buy-modal-rows { display:grid; gap:8px; margin-bottom:12px; }
+      .buy-modal-rows > div { display:flex; justify-content:space-between; background:#141c28; border:1px solid #2c3646; border-radius:4px; padding:9px 12px; font-size:11px; }
+      .buy-modal-rows strong { font-variant-numeric:tabular-nums; color:#eef3f9; }
+      .buy-modal-rows strong.bad { color:#ff7a6b; }
+      .buy-modal-rows strong.good { color:#7ee08a; }
+      .buy-modal-note { font-size:11px; color:#9ca8b9; margin:10px 0 16px; line-height:1.6; }
+      .buy-modal-actions { display:flex; gap:10px; }
+      .buy-modal-actions button { flex:1; padding:11px 8px; font:11px Orbitron; font-weight:800; letter-spacing:1px; cursor:pointer; transition:transform .08s ease, filter .12s ease; }
+      .buy-modal-actions button:active { transform:scale(.96); }
+      #buy-confirm-yes { background:var(--orange); border:1px solid #ffb13b; color:#1a1206; }
+      #buy-confirm-yes:hover { filter:brightness(1.12); }
+      #buy-confirm-no { background:#2c3a4d; border:1px solid #4b5b70; color:#dfe6ee; }
+      #buy-confirm-no:hover { border-color:var(--orange); }
       .car-option .lock-tag { color:#ff9b6b; font-size:10px; }
       .garage-preview-art { display:block; position:static; transform:none; width:auto; max-width:100%; max-height:178px; object-fit:contain; filter:drop-shadow(0 10px 12px rgba(0,0,0,.6)); z-index:2; }
       .car-preview { height:auto !important; min-height:0; padding:14px 14px 12px; gap:10px; box-sizing:border-box; }
@@ -2316,6 +2338,104 @@
     renderGarage();
   }
 
+  function openBuyConfirm(car) {
+    const existing = $("buy-confirm-overlay");
+    if (existing) existing.remove();
+    const price = dealerPrice(car);
+    const repCost = car.repRequired || 0;
+    const moneyAfter = data.money - price;
+    const repAfter = Math.max(0, data.totalDriftPoints - repCost);
+    const overlay = document.createElement("div");
+    overlay.id = "buy-confirm-overlay";
+    overlay.className = "modal-overlay";
+    overlay.innerHTML = `
+      <div class="buy-modal">
+        <h3>BUY ${car.shortName}?</h3>
+        <div class="buy-modal-rows">
+          <div><span>PRICE</span><strong>${moneyText(price)}</strong></div>
+          ${repCost > 0 ? `<div><span>REP COST</span><strong>${repText(repCost)}</strong></div>` : ""}
+          <div><span>MONEY AFTER</span><strong class="${moneyAfter < 0 ? "bad" : "good"}">${moneyText(moneyAfter)}</strong></div>
+          ${repCost > 0 ? `<div><span>REP AFTER</span><strong class="${repAfter === 0 ? "bad" : ""}">${repText(repAfter)}</strong></div>` : ""}
+        </div>
+        <p class="buy-modal-note">${car.description}</p>
+        <div class="buy-modal-actions">
+          <button type="button" id="buy-confirm-yes">CONFIRM BUY</button>
+          <button type="button" id="buy-confirm-no">CANCEL</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click", ev => { if (ev.target === overlay) overlay.remove(); });
+    overlay.querySelector("#buy-confirm-no").addEventListener("click", () => overlay.remove());
+    overlay.querySelector("#buy-confirm-yes").addEventListener("click", () => {
+      if (!spendMoney(price)) { overlay.remove(); alert("Not enough money!"); return; }
+      if (repCost > 0) {
+        data.totalDriftPoints = Math.max(0, data.totalDriftPoints - repCost);
+        ensureCourseUnlocks();
+        updateMoney();
+      }
+      data.ownedCars.push(car.id);
+      data.selectedCar = car.id;
+      browseCarId = null;
+      saveGame();
+      checkBadges();
+      overlay.remove();
+      renderGarage();
+      confettiBurst();
+    });
+  }
+
+  function confettiBurst() {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:10000;";
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      const colors = ["#ff8500", "#ffb13b", "#ffd000", "#ffffff", "#ff5a3c", "#7ee08a"];
+      const parts = [];
+      for (let i = 0; i < 150; i++) {
+        parts.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -7 - Math.random() * 9,
+          w: 5 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      const start = performance.now();
+      (function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          p.vy += 0.32;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.life -= 0.008;
+          if (p.y < canvas.height + 40 && p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        });
+        if (alive && performance.now() - start < 3500) requestAnimationFrame(frame);
+        else canvas.remove();
+      })();
+    } catch (err) {}
+  }
+
   let browseCarId = null;
 
   function browsingCar() {
@@ -2464,20 +2584,31 @@
       buyBtn.style.display = canBuy ? "" : "none";
       buyBtn.onclick = () => {
         if (ownsCar(shownCar.id) || !carUnlockedForPurchase(shownCar)) return;
-        if (spendMoney(dealerPrice(shownCar))) {
-          data.ownedCars.push(shownCar.id);
-          data.selectedCar = shownCar.id;
-          browseCarId = null;
-          saveGame();
-          checkBadges();
-          renderGarage();
-        } else {
-          alert("Not enough money!");
-        }
+        buyBtn.classList.remove("buy-flash");
+        void buyBtn.offsetWidth;
+        buyBtn.classList.add("buy-flash");
+        openBuyConfirm(shownCar);
       };
     }
     if ($("car-stats")) {
-      $("car-stats").textContent = `POWER RATING ${powerRating(shownCar.id)} · TOP SPEED ${shownCar.speed} · HANDLING ${shownCar.handling} · DRIFT ${shownCar.drift}`;
+      const chartRow = (label, val, max, suffix) => `<div class="rival-chart-row">
+        <span>${label}</span>
+        <div class="rival-chart-track"><div class="rival-chart-fill" style="width:${Math.round(Math.min(100, (val / max) * 100))}%"></div></div>
+        <span class="rival-chart-value">${val}${suffix || ""}</span></div>`;
+      const reqBits = [];
+      if (shownCar.unlockRival) reqBits.push("DEFEAT " + (RIVALS[shownCar.unlockRival]?.name || shownCar.unlockRival));
+      if (shownCar.repRequired > 0) reqBits.push(repText(shownCar.repRequired) + " REP (SPENT ON PURCHASE)");
+      $("car-stats").innerHTML = `<div class="rival-chart">
+        ${chartRow("TOP SPEED", shownCar.speed, 220, " KM/H")}
+        ${chartRow("ACCELERATION", shownCar.acceleration, 120)}
+        ${chartRow("HANDLING", shownCar.handling, 100)}
+        ${chartRow("DRIFT", shownCar.drift, 100)}
+      </div>
+      <div class="car-req-box">
+        PRICE <strong>${moneyText(dealerPrice(shownCar))}</strong><br>
+        REQUIREMENTS: ${reqBits.length ? reqBits.join(" · ") : "NONE — BUY ANYTIME"}<br>
+        POWER RATING <strong>${powerRating(shownCar.id)}</strong>
+      </div>`;
     }
 
     let compare = $("car-compare");
@@ -6284,13 +6415,13 @@
       won = race.winner === "player" || (!race.winner && race.distance >= race.rivalDistance);
       const tierMul = 1 + (race.rivalTier - 1) * 0.15;
       reward = won
-        ? Math.floor((rival.reward * 0.6 + race.score * 0.03) * tierMul)
-        : Math.floor(250 + race.score * 0.02);
+        ? Math.floor((rival.reward * 0.45 + race.score * 0.02) * tierMul)
+        : Math.floor(150 + race.score * 0.012);
       addMoney(reward);
 
       repChange = won
-        ? Math.floor(rival.reward * 0.45 * tierMul) + Math.floor(race.score * 0.01)
-        : -300;
+        ? Math.floor(rival.reward * 0.3 * tierMul) + Math.floor(race.score * 0.007)
+        : -400;
       addReputation(repChange);
 
       if (won) {
@@ -6743,7 +6874,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.9 SHOWROOM FIT";
+  const BUILD_TAG = "v3.4.0 DEALERSHIP";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

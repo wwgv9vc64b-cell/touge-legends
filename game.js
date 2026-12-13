@@ -2286,7 +2286,7 @@
       const detail = document.querySelector(".car-detail");
       if (detail) detail.insertBefore(panel, detail.querySelector("#upgrade-list") || detail.lastElementChild);
     }
-    const car = currentCar();
+    const car = browsingCar();
     if (!ownsCar(car.id)) {
       panel.innerHTML = `<h3 class="subheading">PAINT SHOP</h3><p style="color:#9ca8b9;font-size:12px">Buy this car to paint it.</p>`;
       return;
@@ -2516,6 +2516,7 @@
         card.addEventListener("click", () => {
           if (owned) {
             data.selectedCar = car.id;
+            browseCarId = null;
             saveGame();
             renderGarage();
             return;
@@ -2626,8 +2627,11 @@
     const upgrades = $("upgrade-list");
     if (upgrades) {
       upgrades.innerHTML = "";
-      const garageCar = currentCar();
-      Object.entries(UPGRADES).forEach(([id, upgrade]) => {
+      const garageCar = browsingCar();
+      if (!ownsCar(garageCar.id)) {
+        upgrades.innerHTML = `<div class="upgrade-row"><span>OWNERSHIP REQUIRED — BUY THIS CAR TO UPGRADE IT</span></div>`;
+        upgrades.dataset.car = garageCar.id;
+      } else Object.entries(UPGRADES).forEach(([id, upgrade]) => {
         const level = upgradesFor(garageCar.id)[id] || 0;
         const cost = upgrade.price * (level + 1);
         const row = document.createElement("div");
@@ -6872,7 +6876,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.3 BUTTON BACK";
+  const BUILD_TAG = "v3.4.4 OWN GARAGE";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

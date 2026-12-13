@@ -1460,7 +1460,7 @@
     return url;
   }
 
-  const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/img/cars/"];
+  const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@f8117c3477d48a033c5cb7b5dad9b13ed2414815/img/cars/"];
   const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo" };
   const carPhotoState = new Map();
 

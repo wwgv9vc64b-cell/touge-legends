@@ -1465,6 +1465,8 @@
   const carPhotoState = new Map();
 
   function setCarPortrait(img, model, color) {
+    img.onload = null;
+    img.onerror = null;
     const state = carPhotoState.get(model);
     if (state !== undefined) {
       if (state === "fail") { img.classList.remove("car-photo"); img.src = carArtPixel(model, color); }
@@ -1475,10 +1477,12 @@
     let idx = 0;
     img.classList.remove("car-photo");
     img.onload = () => {
+      if (!img.src.endsWith(model + ".png")) return;
       carPhotoState.set(model, img.src);
       img.classList.add("car-photo");
     };
     img.onerror = () => {
+      if (!img.src.endsWith(model + ".png")) return;
       idx++;
       if (idx < sources.length) { img.src = sources[idx]; return; }
       img.onload = null;
@@ -6946,7 +6950,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.12 TRUE HOACHIROKU";
+  const BUILD_TAG = "v3.4.13 PHOTO FIX";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

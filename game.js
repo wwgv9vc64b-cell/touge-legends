@@ -5234,6 +5234,68 @@
   // CAR BODY SHAPES (top-down)
   // ---------------------------------------------------------
 
+  const CAR_TOP_BASES = ["img/cars/top/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/img/cars/top/"];
+  const carTopImgCache = new Map();
+  const carTopTintCache = new Map();
+
+  function getCarTopImage(model) {
+    if (carTopImgCache.has(model)) return carTopImgCache.get(model);
+    carTopImgCache.set(model, null);
+    const img = new Image();
+    let idx = 0;
+    img.onload = () => {
+      carTopImgCache.set(model, img);
+      carTopTintCache.forEach((v, key) => { if (key.startsWith(model + "|")) carTopTintCache.delete(key); });
+    };
+    img.onerror = () => {
+      idx++;
+      if (idx < CAR_TOP_BASES.length) { img.src = CAR_TOP_BASES[idx] + model + ".png"; return; }
+      carTopImgCache.set(model, null);
+    };
+    img.src = CAR_TOP_BASES[0] + model + ".png";
+    return null;
+  }
+
+  function isCarTopBodyPixel(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max < 116) return false;
+    const sat = max === 0 ? 0 : (max - min) / max;
+    return sat < 0.18;
+  }
+
+  function getTintedCarSprite(model, color) {
+    const img = getCarTopImage(model);
+    if (!img || !img.width) return null;
+    const key = model + "|" + color;
+    const hit = carTopTintCache.get(key);
+    if (hit) return hit;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const c2 = canvas.getContext("2d");
+      c2.drawImage(img, 0, 0);
+      const id = c2.getImageData(0, 0, canvas.width, canvas.height);
+      const d = id.data;
+      const pr = parseInt(color.slice(1, 3), 16) / 255;
+      const pg = parseInt(color.slice(3, 5), 16) / 255;
+      const pb = parseInt(color.slice(5, 7), 16) / 255;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 10) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r > 60 && g > 150 && b < 110 && g > r + 40 && g > b + 40) { d[i + 3] = 0; continue; }
+        if (isCarTopBodyPixel(r, g, b)) {
+          d[i] = Math.min(255, Math.round(r * pr));
+          d[i + 1] = Math.min(255, Math.round(g * pg));
+          d[i + 2] = Math.min(255, Math.round(b * pb));
+        }
+      }
+      c2.putImageData(id, 0, 0);
+      carTopTintCache.set(key, canvas);
+      return canvas;
+    } catch (err) { return null; }
+  }
+
   function drawCarBody(model) {
     ctx.beginPath();
     if (model === "ae86" || model === "ae85" || model === "ae86-levin" || model === "takumi86") {
@@ -5323,6 +5385,15 @@
     ctx.beginPath();
     ctx.ellipse(3, 6, 22, 43, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    const topSprite = getTintedCarSprite(model, color);
+    if (topSprite) {
+      const k = 76 / Math.max(topSprite.width, topSprite.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(topSprite, -topSprite.width * k / 2, -topSprite.height * k / 2, topSprite.width * k, topSprite.height * k);
+      ctx.restore();
+      return;
+    }
 
     const steerAngle = isPlayer ? race.steering * 0.32 : 0;
 
@@ -6876,7 +6947,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.4 OWN GARAGE";
+  const BUILD_TAG = "v3.4.5 TOP-DOWN ART";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

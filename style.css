@@ -1,0 +1,700 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+--orange: #ff8500;
+--yellow: #ffd000;
+--red: #e52b25;
+--dark: #080b11;
+--panel: #121925;
+--muted: #8290a3;
+--white: #f4f5f7;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: #05070b;
+color: var(--white);
+font-family: 'Rajdhani', sans-serif;
+min-height: 100vh;
+padding: 18px;
+}
+
+button { font: inherit; cursor: pointer; }
+
+#game {
+width: min(1100px, 100%);
+min-height: 760px;
+margin: auto;
+background: var(--dark);
+border: 1px solid #30394b;
+box-shadow: 0 0 45px #000;
+overflow: hidden;
+}
+
+.arcade-header {
+height: 90px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 30px;
+background: linear-gradient(110deg,#171e2b,#090c13);
+border-bottom: 3px solid var(--orange);
+}
+
+.logo { display: flex; flex-direction: column; line-height: 1; }
+.logo-small { color: var(--orange); font: 9px Orbitron; letter-spacing: 3px; }
+.logo-main { font: 900 34px Orbitron; letter-spacing: -2px; }
+.logo-main i { color: var(--orange); }
+.logo-sub { font: 9px Orbitron; letter-spacing: 5px; color: #9ba6b7; }
+
+.profile { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+.profile div { color: var(--muted); font: 9px Orbitron; letter-spacing: 2px; }
+.profile strong { font: 13px Orbitron; }
+#cash { color: var(--yellow); font: 19px Orbitron; }
+
+.screen { min-height: 620px; padding: 28px; }
+.hidden { display: none !important; }
+
+.hero {
+min-height: 530px;
+display: grid;
+grid-template-columns: 1fr 1fr;
+align-items: center;
+overflow: hidden;
+background:
+linear-gradient(90deg,rgba(8,11,17,.98),rgba(8,11,17,.3)),
+repeating-linear-gradient(135deg,#151b26 0 2px,#0a0e15 2px 6px);
+border: 1px solid #30394b;
+}
+
+.hero-text { padding: 35px; position: relative; z-index: 2; }
+.eyebrow { color: var(--orange); font: 10px Orbitron; letter-spacing: 2px; }
+.hero h1 { font: 900 clamp(36px,6vw,67px) Orbitron; line-height: 1.12; margin: 22px 0; }
+.hero h1 em { color: var(--orange); font-style: normal; }
+.hero p { color: #a5afbd; font-size: 18px; max-width: 340px; margin-bottom: 28px; }
+
+.main-button {
+display: block;
+width: 100%;
+max-width: 340px;
+padding: 15px 22px;
+background: linear-gradient(100deg,#ff6500,#ffb000);
+border: 0;
+color: #090a0e;
+font: 900 14px Orbitron;
+letter-spacing: 1px;
+box-shadow: 0 5px 22px #ff850044;
+transition: .2s;
+}
+.main-button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+.main-button span { float: right; }
+
+.secondary-button {
+margin-top: 12px;
+padding: 12px 20px;
+color: white;
+background: transparent;
+border: 1px solid #566174;
+width: 100%;
+max-width: 340px;
+font: 12px Orbitron;
+}
+.secondary-button:hover { border-color: var(--orange); }
+
+.hero-art {
+height: 100%;
+min-height: 440px;
+position: relative;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-direction: column;
+background: linear-gradient(145deg,#293341,#101722 60%,#090d14);
+overflow: hidden;
+}
+.hero-art::before {
+content: '';
+position: absolute;
+width: 170%;
+height: 100px;
+background: #ff8500;
+transform: rotate(-35deg);
+opacity: .12;
+}
+.hero-car {
+color: #fff;
+font: 900 clamp(60px,9vw,110px) Orbitron;
+text-shadow: 5px 8px 0 #d74700, 0 0 40px #ff850055;
+z-index: 1;
+}
+.hero-stripe { width: 80%; height: 5px; background: var(--orange); margin: 14px; }
+.hero-art > span { font: 12px Orbitron; letter-spacing: 5px; color: #c3cbd6; }
+
+.menu-footer,.site-footer {
+display: flex;
+justify-content: space-between;
+padding: 15px 4px;
+color: #687487;
+font: 9px Orbitron;
+letter-spacing: 1px;
+}
+
+.section-heading {
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid #30394b;
+padding-bottom: 20px;
+margin-bottom: 24px;
+}
+.section-heading h2 { font: 800 28px Orbitron; margin-top: 8px; }
+.back-btn {
+background: #1c2534;
+color: white;
+border: 1px solid #455168;
+padding: 10px 16px;
+}
+.back-btn:hover { border-color: var(--orange); }
+
+.career-stats {
+display: grid;
+grid-template-columns: repeat(4,1fr);
+gap: 10px;
+margin-bottom: 32px;
+}
+.career-stats > div {
+background: #151d29;
+padding: 15px;
+border-left: 3px solid var(--orange);
+}
+.career-stats small { display: block; color: var(--muted); font: 9px Orbitron; }
+.career-stats strong { display: block; font: 17px Orbitron; margin-top: 8px; }
+
+.subheading {
+color: var(--orange);
+font: 12px Orbitron;
+letter-spacing: 2px;
+margin: 20px 0 13px;
+}
+
+.course-grid,.rival-grid {
+display: grid;
+grid-template-columns: repeat(3,1fr);
+gap: 13px;
+}
+.course-card,.rival-card {
+padding: 17px;
+background: linear-gradient(145deg,#1a2332,#101620);
+border: 1px solid #344054;
+min-height: 190px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+.course-card:hover,.rival-card:hover { border-color: var(--orange); }
+.course-card.locked { opacity: .5; }
+.course-number { color: var(--orange); font: 10px Orbitron; }
+.course-card h3,.rival-card h3 { font: 17px Orbitron; margin: 12px 0 6px; }
+.course-card p,.rival-card p { color: #9ca8b9; font-size: 14px; }
+.course-card button,.rival-card button {
+margin-top: 15px;
+background: var(--orange);
+border: 0;
+padding: 10px;
+font: 11px Orbitron;
+font-weight: 800;
+}
+.course-card button:disabled { background: #3b4555; color: #8792a1; cursor: not-allowed; }
+
+.rival-card .difficulty { color: var(--yellow); font: 10px Orbitron; }
+
+.garage-layout {
+display: grid;
+grid-template-columns: 1fr 1.3fr;
+gap: 20px;
+}
+.car-list { display: flex; flex-direction: column; gap: 9px; }
+.car-option {
+background: #151d29;
+border: 1px solid #344054;
+padding: 14px;
+text-align: left;
+color: white;
+}
+.car-option.selected { border-color: var(--orange); background: #252a30; }
+.car-option strong { font: 13px Orbitron; }
+.car-option span { display: block; color: #9ca8b9; font-size: 12px; margin-top: 5px; }
+
+.car-detail {
+background: #111925;
+padding: 20px;
+border: 1px solid #344054;
+}
+.car-preview {
+height: 155px;
+background: linear-gradient(145deg,#273547,#10151e);
+display: flex;
+justify-content: center;
+align-items: center;
+flex-direction: column;
+border-bottom: 3px solid var(--orange);
+}
+.car-preview span { font: 24px Orbitron; color: var(--orange); }
+.car-detail h2 { font: 17px Orbitron; margin-top: 15px; }
+.car-detail p { color: #9ca8b9; margin-top: 6px; }
+.car-stats { margin: 16px 0; }
+#car-price { margin: 10px 0; color: var(--yellow); font: 14px Orbitron; }
+.upgrade-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: #1b2432; padding: 9px; margin-top: 6px; font-size: 13px; }
+.upgrade-row button { padding: 6px 9px; border: 0; background: var(--orange); font: 10px Orbitron; }
+
+.race-header {
+display: grid;
+grid-template-columns: repeat(3,1fr);
+background: #141c28;
+border-bottom: 2px solid var(--orange);
+padding: 12px;
+}
+.race-header div { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.race-header small { color: var(--muted); font: 9px Orbitron; }
+.race-header strong { font: 12px Orbitron; }
+
+.game-container { position: relative; background: #060b0a; overflow: hidden; }
+#gameCanvas {
+display: block;
+width: 100%;
+height: auto;
+aspect-ratio: 960 / 600;
+background: #17291b;
+}
+
+/* Old basic HUD removed from index.html — the arcade HUD in
+   game.js replaced it. This rule is just a safety net. */
+.race-hud,
+.race-bottom {
+display: none !important;
+}
+
+/* =========================================================
+TOUGE LEGENDS — INITIAL D ARCADE RACE HUD
+========================================================= */
+
+.arcade-race-hud {
+position: absolute;
+inset: 0;
+z-index: 5;
+pointer-events: none;
+font-family: 'Orbitron', sans-serif;
+color: #fff;
+text-shadow: 0 2px 4px #000;
+}
+
+.arcade-hud-top {
+position: absolute;
+top: 12px;
+left: 14px;
+right: 14px;
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: start;
+gap: 12px;
+}
+
+.arcade-hud-panel {
+background: linear-gradient(145deg,rgba(7,12,20,.94),rgba(17,26,39,.86));
+border: 1px solid rgba(170,190,215,.55);
+box-shadow: 0 3px 12px #0009;
+padding: 9px 12px;
+min-width: 0;
+}
+
+.arcade-hud-label {
+color: #aab7c8;
+font-size: 9px;
+letter-spacing: 1.5px;
+line-height: 1.5;
+}
+
+.arcade-hud-value {
+color: var(--yellow);
+font-size: 18px;
+font-weight: 900;
+line-height: 1.3;
+}
+
+.opponent-panel {
+width: min(310px,100%);
+}
+
+.opponent-names {
+display: flex;
+justify-content: space-between;
+gap: 8px;
+font-size: 9px;
+font-weight: 800;
+margin-bottom: 7px;
+}
+
+.opponent-names span:last-child {
+text-align: right;
+color: #ffb1a8;
+}
+
+.advantage-track {
+position: relative;
+height: 13px;
+background: #303b4b;
+border: 1px solid #8290a3;
+overflow: hidden;
+}
+
+.advantage-center {
+position: absolute;
+left: 50%;
+top: 0;
+bottom: 0;
+width: 2px;
+background: #fff;
+z-index: 2;
+}
+
+.advantage-fill {
+position: absolute;
+top: 0;
+bottom: 0;
+left: 50%;
+width: 0;
+background: linear-gradient(90deg,#f04b30,#ff9b22);
+transition: width .12s linear;
+}
+
+.advantage-fill.player-ahead {
+left: auto;
+right: 50%;
+background: linear-gradient(90deg,#ffb000,#ff6b00);
+}
+
+.advantage-caption {
+display: flex;
+justify-content: space-between;
+color: #b9c5d3;
+font-size: 8px;
+margin-top: 5px;
+}
+
+.race-clock-panel {
+text-align: center;
+min-width: 145px;
+}
+
+.race-clock {
+font-size: 23px;
+color: #fff;
+font-weight: 900;
+font-variant-numeric: tabular-nums;
+}
+
+.race-section-time {
+color: var(--yellow);
+font-size: 10px;
+margin-top: 3px;
+}
+
+.race-position-panel {
+justify-self: end;
+text-align: right;
+min-width: 112px;
+}
+
+.race-position {
+color: var(--orange);
+font-size: 25px;
+font-weight: 900;
+}
+
+.arcade-hud-bottom {
+position: absolute;
+bottom: 12px;
+left: 14px;
+right: 14px;
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: end;
+gap: 12px;
+}
+
+.drift-panel {
+width: 170px;
+max-width: 100%;
+}
+
+.drift-score-value {
+font-size: 25px;
+color: var(--yellow);
+font-weight: 900;
+font-variant-numeric: tabular-nums;
+}
+
+.drift-combo {
+color: #ff8a24;
+font-size: 13px;
+font-weight: 900;
+margin-top: 3px;
+}
+
+.drift-status {
+color: #b6c2d0;
+font-size: 8px;
+letter-spacing: 1px;
+margin-top: 4px;
+}
+
+.gear-panel {
+min-width: 70px;
+text-align: center;
+padding: 12px 10px;
+}
+
+.gear-value {
+color: var(--yellow);
+font-size: 33px;
+line-height: 1.1;
+font-weight: 900;
+}
+
+.gear-label {
+color: #aab7c8;
+font-size: 8px;
+letter-spacing: 1px;
+}
+
+.boost-panel {
+width: 170px;
+max-width: 100%;
+justify-self: end;
+}
+
+.boost-heading {
+display: flex;
+justify-content: space-between;
+align-items: center;
+color: #c0cad6;
+font-size: 9px;
+letter-spacing: 1px;
+margin-bottom: 7px;
+}
+
+.boost-heading strong {
+color: var(--yellow);
+}
+
+.arcade-boost-track {
+height: 12px;
+background: #303b4b;
+border: 1px solid #8290a3;
+overflow: hidden;
+}
+
+.arcade-boost-fill {
+width: 100%;
+height: 100%;
+background: linear-gradient(90deg,#ff5c00,#ffd000);
+transition: width .12s linear;
+}
+
+.race-progress-wrap {
+position: absolute;
+left: 14px;
+right: 14px;
+bottom: 142px;
+height: 7px;
+background: #111a26cc;
+border: 1px solid #788598;
+box-shadow: 0 2px 7px #0008;
+}
+
+.race-progress-fill {
+height: 100%;
+width: 0%;
+background: linear-gradient(90deg,#ff6500,#ffd000);
+transition: width .12s linear;
+}
+
+.arcade-race-message {
+position: absolute;
+left: 50%;
+top: 46%;
+transform: translate(-50%,-50%);
+text-align: center;
+color: var(--yellow);
+font-size: clamp(18px,3vw,34px);
+font-weight: 900;
+letter-spacing: 2px;
+white-space: nowrap;
+text-shadow: 0 3px 10px #000,0 0 18px #ff850088;
+}
+
+.arcade-race-message:empty {
+display: none;
+}
+
+.arcade-pause-hint {
+position: absolute;
+right: 14px;
+top: 82px;
+color: #d1d9e3;
+font-size: 8px;
+letter-spacing: 1px;
+text-shadow: 0 2px 4px #000;
+}
+
+/* Sharper corners — just a touch (pause panel). */
+#race-pause-overlay > div { border-radius: 3px !important; }
+#race-pause-overlay button { border-radius: 2px !important; }
+
+@media(max-width:700px) {
+body { padding: 0; }
+#game { border: 0; }
+.arcade-header { padding: 12px; height: 78px; }
+.logo-main { font-size: 25px; }
+.hero { grid-template-columns: 1fr; }
+.hero-art { min-height: 170px; }
+.hero-text { padding: 22px; }
+.screen { padding: 15px; }
+.course-grid,.rival-grid { grid-template-columns: 1fr; }
+.career-stats { grid-template-columns: repeat(2,1fr); }
+.garage-layout { grid-template-columns: 1fr; }
+.race-controls { line-height: 1.8; }
+.result-content h1 { font-size: 38px; }
+
+.arcade-hud-top {
+top: 6px;
+left: 6px;
+right: 6px;
+gap: 5px;
+}
+
+.arcade-hud-panel {
+padding: 5px 6px;
+}
+
+.arcade-hud-label,
+.opponent-names,
+.advantage-caption {
+font-size: 6px;
+}
+
+.opponent-panel {
+width: 100%;
+}
+
+.race-clock-panel {
+min-width: 95px;
+}
+
+.race-clock {
+font-size: 16px;
+}
+
+.race-position-panel {
+min-width: 65px;
+}
+
+.race-position {
+font-size: 18px;
+}
+
+.arcade-hud-bottom {
+bottom: 6px;
+left: 6px;
+right: 6px;
+gap: 5px;
+}
+
+.drift-panel,
+.boost-panel {
+width: 105px;
+}
+
+.drift-score-value {
+font-size: 17px;
+}
+
+.drift-combo {
+font-size: 10px;
+}
+
+.gear-panel { min-width: 43px; padding: 7px 4px; }
+.gear-value { font-size: 23px; }
+.gear-label { font-size: 6px; }
+
+.race-progress-wrap {
+left: 6px;
+right: 6px;
+bottom: 96px;
+}
+
+.arcade-race-message {
+top: 45%;
+font-size: 19px;
+}
+
+.arcade-pause-hint {
+right: 7px;
+top: 62px;
+font-size: 6px;
+}
+}
+
+/* Fit shorter screens (11.6" Chromebooks) without scrollbars.
+   Same style — just tighter spacing when the window is short. */
+@media (max-height: 820px) {
+body { padding: 8px; }
+#game { min-height: 0; }
+.screen { min-height: 0; padding: 18px; }
+.hero { min-height: 0; }
+.hero-art { min-height: 300px; }
+}
+
+/* =====================================================
+TOUGE LEGENDS — PIXEL ART RACING STYLE
+Only affects the actual racing screen.
+Menus remain unchanged.
+===================================================== */
+
+#gameCanvas {
+image-rendering: pixelated;
+image-rendering: crisp-edges;
+-ms-interpolation-mode: nearest-neighbor;
+filter: saturate(1.12) contrast(1.08);
+}
+
+/* Pixel font on race messages + pause hint only — it's too
+   wide for the info panels. */
+.arcade-race-message {
+font-family: 'Press Start 2P', monospace;
+letter-spacing: 1px;
+text-shadow:
+3px 3px 0 #000,
+-1px -1px 0 #000,
+0 0 12px #ff8500;
+}
+
+/* Sharper arcade HUD panels */
+.arcade-hud-panel {
+border-radius: 0;
+box-shadow: 3px 3px 0 #0009;
+}
+
+/* Pixel-style race overlay */
+.arcade-pause-hint {
+font-family: 'Press Start 2P', monospace;
+}
+
+/* Sharper racing indicators */
+.advantage-track,
+.arcade-boost-track,
+.race-progress-wrap {
+border-radius: 0;
+}

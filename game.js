@@ -148,7 +148,7 @@
   // ---------------------------------------------------------
 
   function defaultSettings() {
-    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: true };
+    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: true, radioUrl: "" };
   }
   function speedUnitLabel() {
     return data.settings.units === "mph" ? "MPH" : "KM/H";
@@ -452,8 +452,7 @@
 
   const audio = {
     ctx: null, master: null, engine: null, tire: null,
-    musicGain: null, noiseBuf: null,
-    musicTimer: null, step: 0, nextNote: 0
+    noiseBuf: null
   };
 
   function audioReady() {
@@ -507,15 +506,10 @@
       tGain.connect(master);
       noise.start();
 
-      const musicGain = ctx.createGain();
-      musicGain.gain.value = 0;
-      musicGain.connect(master);
-
       audio.ctx = ctx;
       audio.master = master;
       audio.engine = { gain: engGain, filter: engFilter, o1, o2 };
       audio.tire = { gain: tGain, filter: tFilter };
-      audio.musicGain = musicGain;
       audio.noiseBuf = noiseBuf;
       return true;
     } catch (error) {
@@ -528,11 +522,8 @@
     if (audio.ctx.state === "suspended") {
       audio.ctx.resume();
     }
-    if (!audio.musicTimer) {
-      audio.nextNote = audio.ctx.currentTime + 0.15;
-      audio.musicTimer = setInterval(scheduleEurobeat, 90);
-    }
     syncAudioToggles();
+    updateRadio();
   }
 
   document.addEventListener("keydown", ensureAudioStarted);
@@ -544,8 +535,39 @@
       audio.engine.gain.gain.value = 0;
       audio.tire.gain.gain.value = 0;
     }
-    const musicOn = !!data.settings.music;
-    audio.musicGain.gain.setTargetAtTime(musicOn ? 0.15 : 0, audio.ctx.currentTime, 0.3);
+    updateRadio();
+  }
+
+  // ---------------------------------------------------------
+  // RACE RADIO — real music from a URL you choose, races only.
+  // Settings → paste a direct audio link (.mp3 / stream URL).
+  // Plays ONLY on the race screen and ONLY when MUSIC is ON.
+  // ---------------------------------------------------------
+
+  let radioEl = null;
+
+  function updateRadio() {
+    const url = (data.settings.radioUrl || "").trim();
+    const shouldPlay = currentScreen === "race-screen" && !!data.settings.music && !!url;
+    if (!shouldPlay) {
+      if (radioEl && !radioEl.paused) radioEl.pause();
+      return;
+    }
+    if (!radioEl) {
+      try {
+        radioEl = new Audio(url);
+        radioEl.loop = true;
+        radioEl.volume = 0.45;
+      } catch (error) {
+        radioEl = null;
+        return;
+      }
+    } else if (radioEl.src !== url) {
+      radioEl.src = url;
+    }
+    radioEl.volume = 0.45;
+    const p = radioEl.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   }
 
   function updateEngineAudio() {
@@ -563,85 +585,6 @@
     eng.gain.gain.setTargetAtTime(load, t, 0.09);
     const screech = active && race.drifting && race.speed > 30 ? 0.15 : 0;
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
-  }
-
-  const EB_BPM = 152;
-  const EB_STEP = 60 / EB_BPM / 4;
-  const EB_CHORDS = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]];
-  const ebFreq = m => 440 * Math.pow(2, (m - 69) / 12);
-
-  function scheduleEurobeat() {
-    if (!audio.ctx || !data.settings.music) return;
-    while (audio.nextNote < audio.ctx.currentTime + 0.3) {
-      playEurobeatStep(audio.step, audio.nextNote);
-      audio.nextNote += EB_STEP;
-      audio.step = (audio.step + 1) % 128;
-    }
-  }
-
-  function playEurobeatStep(step, t) {
-    const ctx = audio.ctx;
-    const out = audio.musicGain;
-    const bar = Math.floor(step / 16) % 4;
-    const chord = EB_CHORDS[bar];
-    const s16 = step % 16;
-
-    if (s16 % 4 === 0) {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.setValueAtTime(150, t);
-      o.frequency.exponentialRampToValueAtTime(45, t + 0.1);
-      g.gain.setValueAtTime(0.9, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      o.connect(g);
-      g.connect(out);
-      o.start(t);
-      o.stop(t + 0.18);
-    }
-    if (s16 % 4 === 2) {
-      const n = ctx.createBufferSource();
-      n.buffer = audio.noiseBuf;
-      const f = ctx.createBiquadFilter();
-      f.type = "highpass";
-      f.frequency.value = 7000;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.22, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-      n.connect(f);
-      f.connect(g);
-      g.connect(out);
-      n.start(t);
-      n.stop(t + 0.06);
-    }
-    if (s16 % 2 === 0) {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      const f = ctx.createBiquadFilter();
-      o.type = "sawtooth";
-      o.frequency.value = ebFreq(chord[0] - 24 + (s16 % 8 === 6 ? 12 : 0));
-      f.type = "lowpass";
-      f.frequency.value = 720;
-      g.gain.setValueAtTime(0.5, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      o.connect(f);
-      f.connect(g);
-      g.connect(out);
-      o.start(t);
-      o.stop(t + 0.14);
-    }
-    {
-      const note = chord[(step * 2) % 3] + (s16 >= 8 ? 12 : 0) + 12;
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "square";
-      o.frequency.value = ebFreq(note);
-      g.gain.setValueAtTime(0.10, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      o.connect(g);
-      g.connect(out);
-      o.start(t);
-      o.stop(t + 0.1);
-    }
   }
 
   // ---------------------------------------------------------
@@ -1558,6 +1501,7 @@
     if (id === "race-screen" && typeof applyDisplayScale === "function") {
       requestAnimationFrame(applyDisplayScale);
     }
+    if (typeof updateRadio === "function") updateRadio();
   }
 
   function showMenu() {
@@ -1616,8 +1560,11 @@
           <select id="setting-traffic"><option value="on">ON — dodge traffic, earn bonus money in Endless</option><option value="off">OFF — empty mountain</option></select></div>
         <div class="setting-row"><label>ENGINE + TIRE SOUND</label>
           <select id="setting-sound"><option value="on">ON</option><option value="off">OFF</option></select></div>
-        <div class="setting-row"><label>EUROBEAT MUSIC</label>
-          <select id="setting-music"><option value="on">ON — synth eurobeat radio</option><option value="off">OFF</option></select></div>
+        <div class="setting-row"><label>RACE MUSIC</label>
+          <select id="setting-music"><option value="on">ON — your radio during races</option><option value="off">OFF — engine sound only</option></select></div>
+        <div class="setting-row"><label>RADIO URL (DIRECT .MP3 / STREAM LINK)</label>
+          <div><input id="setting-radio-url" type="text" placeholder="https://example.com/song.mp3" style="width:230px;padding:8px;background:#10161f;border:1px solid #455168;color:#fff;font:11px Rajdhani;">
+          <button type="button" id="radio-url-save" style="padding:8px 12px;border:1px solid #455168;background:#1c2534;color:#ffd000;font:10px Orbitron;cursor:pointer;margin-left:8px;">SET</button></div></div>
       </div>
       <h3 class="subheading">SAVE DATA</h3>
       <div class="setting-row"><label>MOVE / BACKUP SAVE</label>
@@ -1638,6 +1585,8 @@
     $("setting-traffic").value = data.settings.traffic ? "on" : "off";
     $("setting-sound").value = data.settings.sound ? "on" : "off";
     $("setting-music").value = data.settings.music ? "on" : "off";
+    const radioInput = $("setting-radio-url");
+    if (radioInput) radioInput.value = data.settings.radioUrl || "";
     const shakeSlider = $("setting-shake");
     shakeSlider.value = Math.round(data.settings.shake * 100);
     $("setting-shake-value").textContent = shakeSlider.value + "%";
@@ -2415,6 +2364,19 @@
     }
     if (event.target.closest("#endless-menu-btn")) {
       startEndless();
+      return;
+    }
+    if (event.target.closest("#radio-url-save")) {
+      const input = $("setting-radio-url");
+      if (input) {
+        data.settings.radioUrl = input.value.trim();
+        saveGame();
+        updateRadio();
+        flashSaved();
+        if (data.settings.radioUrl) {
+          alert("Radio set! It plays ONLY during races, and only when RACE MUSIC is ON.");
+        }
+      }
       return;
     }
     if (event.target.closest("#save-export")) {

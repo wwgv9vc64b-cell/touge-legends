@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link type="text/css" rel="stylesheet" href="https://unpkg.com/@primer/css@^20.2.4/dist/primer.css"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Initial D: Touge Legends</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+<header class="arcade-header">
+<div class="logo">
+<span class="logo-small">TOUGE RACING PROJECT</span>
+<span class="logo-main">INITIAL <i>D</i></span>
+<span class="logo-sub">TOUGE LEGENDS</span>
+</div>
+<div class="profile">
+<div>DRIVER PROFILE</div>
+<strong id="player-name">NEW DRIVER</strong>
+<span id="cash">$3,000</span>
+</div>
+</header>
+
+<section id="main-menu" class="screen">
+<div class="hero">
+<div class="hero-text">
+<span class="eyebrow">JAPANESE STREET RACING CHAMPIONSHIP</span>
+<h1>THE MOUNTAIN<br><em>IS YOURS.</em></h1>
+<p>Build your reputation. Challenge the fastest drivers. Become a Touge Legend.</p>
+<button id="career-btn" class="main-button">START CAREER <span>▶</span></button>
+<button id="garage-menu-btn" class="secondary-button">ENTER GARAGE</button>
+</div>
+<div class="hero-art">
+<div class="hero-car">AE86</div>
+<div class="hero-stripe"></div>
+<span>AKINA DOWNHILL</span>
+</div>
+</div>
+<div class="menu-footer">
+<span>01 / THE BEGINNING</span>
+<span>EST. 199X • JAPAN</span>
+</div>
+</section>
+
+<section id="career-screen" class="screen hidden">
+<div class="section-heading">
+<div><span class="eyebrow">YOUR JOURNEY BEGINS</span><h2>RACING CAREER</h2></div>
+<button class="back-btn">← BACK</button>
+</div>
+<div class="career-stats">
+<div><small>MONEY</small><strong id="career-money">$3,000</strong></div>
+<div><small>WINS</small><strong id="career-wins">0</strong></div>
+<div><small>REPUTATION</small><strong id="career-rep">ROOKIE</strong></div>
+<div><small>CURRENT CAR</small><strong id="career-car">AE86</strong></div>
+</div>
+<h3 class="subheading">SELECT YOUR DESTINATION</h3>
+<div id="course-list" class="course-grid"></div>
+</section>
+
+<section id="rival-screen" class="screen hidden">
+<div class="section-heading">
+<div><span class="eyebrow">KNOW YOUR ENEMY</span><h2>RIVAL CHALLENGE</h2></div>
+<button class="back-btn">← BACK</button>
+</div>
+<div id="rival-list" class="rival-grid"></div>
+</section>
+
+<section id="garage-screen" class="screen hidden">
+<div class="section-heading">
+<div><span class="eyebrow">MACHINE SELECTION</span><h2>THE GARAGE</h2></div>
+<button class="back-btn">← BACK</button>
+</div>
+<div class="garage-layout">
+<div id="car-list" class="car-list"></div>
+<div class="car-detail">
+<div class="car-preview" id="car-preview">
+<span id="preview-name">AE86</span>
+</div>
+<h2 id="detail-name">Toyota Sprinter Trueno</h2>
+<p id="detail-desc">Lightweight rear-wheel-drive mountain machine.</p>
+<div class="car-stats" id="car-stats"></div>
+<div id="car-price"></div>
+<h3 class="subheading">UPGRADES</h3>
+<div id="upgrade-list" class="upgrade-list"></div>
+</div>
+</div>
+</section>
+
+<section id="race-screen" class="screen hidden">
+<div class="race-header">
+<div><small>TOUGE BATTLE</small><strong id="race-course">AKINA DOWNHILL</strong></div>
+<div><small>OPPONENT</small><strong id="race-rival">TAKUMI FUJIWARA</strong></div>
+<div><small>POSITION</small><strong id="race-position">2ND</strong></div>
+</div>
+
+<div class="game-container">
+<canvas id="gameCanvas" width="960" height="600"></canvas>
+</div>
+<div class="race-controls">W / ↑ ACCELERATE   S / ↓ BRAKE   A D / ← → STEER   SPACE DRIFT   SHIFT BOOST   R RESTART</div>
+</section>
+
+<section id="result-screen" class="screen hidden">
+<div class="result-content">
+<span class="eyebrow">RACE COMPLETE</span>
+<h1 id="result-title">VICTORY!</h1>
+<p id="result-subtitle">The mountain belongs to you.</p>
+<div class="result-stats">
+<div>TIME<strong id="result-time">00:00</strong></div>
+<div>DRIFT POINTS<strong id="result-score">0</strong></div>
+<div>REWARD<strong id="result-money">$0</strong></div>
+</div>
+<button id="continue-btn" class="main-button">CONTINUE</button>
+</div>
+</section>
+
+<footer class="site-footer">
+<span>TOUGE LEGENDS</span>
+<span>WINDING ROADS. UNFORGETTABLE BATTLES.</span>
+</footer>
+</main>
+<script src="game.min.js"></script>
+</body>
+</html>

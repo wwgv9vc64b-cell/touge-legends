@@ -9,7 +9,7 @@ Source tracks from FreePD.com (public domain).
 
 | File | Track | Artist | Source | License |
 |------|-------|--------|--------|---------|
-| bgm_35.ogg | Night of Fiyah | (author name needed — see below) | newgrounds.com/audio/listen/801567 | Pending confirmation from the Newgrounds page; must be free-to-use-with-credit or the track will be removed |
+| bgm_35.ogg | Night of Fiyah | [kirbyrocket](https://kirbyrocket.newgrounds.com/) | [newgrounds.com/audio/listen/801567](https://www.newgrounds.com/audio/listen/801567) | Released free by the author ("free download for you all"); used here non-commercially with credit |
 
 Track uploaded by the game author; original composition made in FL Studio.
-Author name to be confirmed from the Newgrounds page.
+Credit: kirbyrocket on Newgrounds.

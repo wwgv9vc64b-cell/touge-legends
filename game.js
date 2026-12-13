@@ -146,11 +146,54 @@
   }
 
   // ---------------------------------------------------------
+  // Song library shown in the playlist manager. "on" = in the
+  // playlist by default. More tracks get added here as they're
+  // picked; the manager lets the player toggle any of them.
+  const BGM_LIBRARY = [
+    { file: "bgm_35.ogg", label: "Night of Fiyah — kirbyrocket", on: true },
+    { file: "bgm_16.ogg", label: "3 AM West End — Kevin MacLeod" },
+    { file: "bgm_17.ogg", label: "Chronos — Kevin MacLeod" },
+    { file: "bgm_18.ogg", label: "Fireworks — Kevin MacLeod" },
+    { file: "bgm_19.ogg", label: "Beat One — Kevin MacLeod" },
+    { file: "bgm_20.ogg", label: "Favorite — Kevin MacLeod" },
+    { file: "bgm_21.ogg", label: "Hear What They Say — Kevin MacLeod" },
+    { file: "bgm_22.ogg", label: "Hippety Hop — Kevin MacLeod" },
+    { file: "bgm_23.ogg", label: "Goodnightmare — Kevin MacLeod" },
+    { file: "bgm_24.ogg", label: "Night Attack — Kevin MacLeod" },
+    { file: "bgm_25.ogg", label: "Energizing — Kevin MacLeod" },
+    { file: "bgm_26.ogg", label: "Gotta Keep On Movin — Kevin MacLeod" },
+    { file: "bgm_27.ogg", label: "Uberpunch — Kevin MacLeod" },
+    { file: "bgm_28.ogg", label: "Jethro on the Run — Kevin MacLeod" },
+    { file: "bgm_29.ogg", label: "Downtown Boogie — Kevin MacLeod" },
+    { file: "bgm_30.ogg", label: "Burning Trapezoid of Fire — Kevin MacLeod" },
+    { file: "bgm_31.ogg", label: "Driving Concern — Kevin MacLeod" },
+    { file: "bgm_32.ogg", label: "Funky Energy Loop — Kevin MacLeod" },
+    { file: "bgm_33.ogg", label: "Patron Saint of Heists — Kevin MacLeod" },
+    { file: "bgm_34.ogg", label: "Shenzhen Nightlife — Kevin MacLeod" }
+  ];
   // SETTINGS
   // ---------------------------------------------------------
 
   function defaultSettings() {
-    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: false, radioUrl: "" };
+    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: false, playlist: ["bgm_35.ogg"], customSongs: [] };
+  }
+
+  function normalizeSettings(saved) {
+    const merged = { ...defaultSettings(), ...(saved || {}) };
+    merged.playlist = Array.isArray(merged.playlist)
+      ? merged.playlist.filter(f => typeof f === "string" && BGM_LIBRARY.some(t => t.file === f))
+      : [...defaultSettings().playlist];
+    merged.customSongs = Array.isArray(merged.customSongs)
+      ? merged.customSongs.filter(s => s && typeof s.url === "string" && s.url.trim())
+      : [];
+    if (typeof merged.radioUrl === "string" && merged.radioUrl.trim()) {
+      const url = merged.radioUrl.trim();
+      if (!merged.customSongs.some(s => s.url === url)) {
+        merged.customSongs.push({ name: "Custom radio", url });
+      }
+      delete merged.radioUrl;
+    }
+    return merged;
   }
   function speedUnitLabel() {
     return data.settings.units === "mph" ? "MPH" : "KM/H";
@@ -381,7 +424,7 @@
         ...defaults,
         ...saved,
         upgrades: { ...defaults.upgrades, ...(saved.upgrades || {}) },
-        settings: { ...defaultSettings(), ...(saved.settings || {}) },
+        settings: normalizeSettings(saved.settings),
         ghosts: saved.ghosts || {},
         timeAttack: saved.timeAttack || {},
         medals: saved.medals || {},
@@ -544,22 +587,32 @@
   // RACE RADIO — built-in CC0 eurobeat-style playlist (music/
   // bgm_XX.ogg). Random song each race, starts the moment the
   // 3-2-1 hits GO!, fades out near the finish line. Plays ONLY
-  // on the race screen and ONLY when MUSIC is ON. A custom
-  // RADIO URL in settings overrides the playlist.
+  // on the race screen and ONLY when MUSIC is ON. Songs are
+  // managed in Settings → RACE PLAYLIST (add / remove, saved).
   // ---------------------------------------------------------
 
-  // Playlist: just the community track for now — more songs get added
-  // here once they're picked. bgm_01–bgm_34 stay in the repo unused.
-  const BGM_TRACKS = [
-    "bgm_35.ogg"
-  ];
   // Fallback base for contexts where the relative music/ folder doesn't
   // exist (e.g. Liveweave): jsDelivr CDN mirror of this repo, which
   // serves the audio with correct MIME types.
   const BGM_BASE = "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/music/";
 
+  function getPlaylistEntries() {
+    const playlist = Array.isArray(data.settings.playlist) && data.settings.playlist.length
+      ? data.settings.playlist
+      : BGM_LIBRARY.filter(t => t.on).map(t => t.file);
+    const entries = [];
+    BGM_LIBRARY.forEach(track => {
+      if (playlist.includes(track.file)) {
+        entries.push({ src: "music/" + track.file, label: track.label, builtin: true, file: track.file });
+      }
+    });
+    (Array.isArray(data.settings.customSongs) ? data.settings.customSongs : []).forEach((song, index) => {
+      if (song && song.url) entries.push({ src: song.url, label: song.name || "Custom song", builtin: false, index });
+    });
+    return entries;
+  }
+
   let radioEl = null;
-  let radioTrack = null;
 
   function radioShouldPlay() {
     return currentScreen === "race-screen" && !!data.settings.music &&
@@ -581,32 +634,26 @@
         radioEl.pause();
         radioEl = null;
       }
-      radioTrack = null;
       return;
     }
     if (!radioEl) {
-      const custom = (data.settings.radioUrl || "").trim();
-      let src;
-      let track = null;
-      if (custom) {
-        src = custom;
-      } else {
-        track = BGM_TRACKS[Math.floor(Math.random() * BGM_TRACKS.length)];
-        radioTrack = track;
-        src = "music/" + track;
+      const entries = getPlaylistEntries();
+      if (!entries.length) {
+        return;
       }
+      const entry = entries[Math.floor(Math.random() * entries.length)];
       try {
-        radioEl = new Audio(src);
+        radioEl = new Audio(entry.src);
         radioEl.loop = true;
-        radioEl._track = track;
+        radioEl._entry = entry;
       } catch (error) {
         radioEl = null;
         return;
       }
       radioEl.addEventListener("error", () => {
-        if (radioEl && radioEl._track && !radioEl._fallbackTried) {
+        if (radioEl && radioEl._entry && radioEl._entry.builtin && !radioEl._fallbackTried) {
           radioEl._fallbackTried = true;
-          radioEl.src = BGM_BASE + radioEl._track;
+          radioEl.src = BGM_BASE + radioEl._entry.file;
           const p = radioEl.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
         } else if (radioEl) {
@@ -1614,15 +1661,37 @@
           <select id="setting-sound"><option value="on">ON</option><option value="off">OFF</option></select></div>
         <div class="setting-row"><label>RACE MUSIC</label>
           <select id="setting-music"><option value="on">ON — built-in radio plays during races</option><option value="off">OFF — engine sound only</option></select></div>
-        <div class="setting-row"><label>RADIO URL (OPTIONAL — OVERRIDES BUILT-IN SONGS)</label>
-          <div><input id="setting-radio-url" type="text" placeholder="Leave empty to use the built-in playlist" style="width:230px;padding:8px;background:#10161f;border:1px solid #455168;color:#fff;font:11px Rajdhani;">
-          <button type="button" id="radio-url-save" style="padding:8px 12px;border:1px solid #455168;background:#1c2534;color:#ffd000;font:10px Orbitron;cursor:pointer;margin-left:8px;">SET</button></div></div>
+        <div class="setting-row"><label>RACE PLAYLIST — TOGGLE / REMOVE SONGS (SAVED)</label>
+          <div id="playlist-manager" style="width:100%;max-width:420px;max-height:200px;overflow-y:auto;border:1px solid #455168;background:#10161f;padding:8px;display:flex;flex-direction:column;gap:6px;"></div></div>
+        <div class="setting-row"><label>ADD SONG (DIRECT .MP3 / .OGG LINK)</label>
+          <div><input id="setting-radio-url" type="text" placeholder="https://example.com/song.mp3" style="width:230px;padding:8px;background:#10161f;border:1px solid #455168;color:#fff;font:11px Rajdhani;">
+          <button type="button" id="radio-url-save" style="padding:8px 12px;border:1px solid #455168;background:#1c2534;color:#ffd000;font:10px Orbitron;cursor:pointer;margin-left:8px;">ADD</button></div></div>
       </div>
       <h3 class="subheading">SAVE DATA</h3>
       <div class="setting-row"><label>MOVE / BACKUP SAVE</label>
         <div><button type="button" id="save-export" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">EXPORT CODE</button>
         <button type="button" id="save-import" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">IMPORT CODE</button></div></div>
       <div id="settings-saved" style="position:fixed;bottom:26px;right:30px;color:#7ee08a;font:12px Orbitron;letter-spacing:2px;opacity:0;transition:opacity .25s;pointer-events:none;">SAVED ✓</div>`;
+  }
+
+  function renderPlaylistManager() {
+    const box = $("playlist-manager");
+    if (!box) return;
+    const playlist = Array.isArray(data.settings.playlist) ? data.settings.playlist : [];
+    const customs = Array.isArray(data.settings.customSongs) ? data.settings.customSongs : [];
+    const rows = [];
+    const btnStyle = "padding:5px 10px;border:1px solid #455168;background:#1c2534;color:#ffd000;font:9px Orbitron;cursor:pointer;margin-left:auto;white-space:nowrap;";
+    BGM_LIBRARY.forEach(track => {
+      const on = playlist.includes(track.file);
+      rows.push(`<div style="display:flex;align-items:center;gap:8px;"><span style="color:${on ? "#7ee08a" : "#8a94a2"};font:11px Rajdhani;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${on ? "♪ " : "　"}${track.label}</span><button type="button" class="pl-btn" data-action="${on ? "remove" : "add"}" data-file="${track.file}" style="${btnStyle}">${on ? "REMOVE" : "ADD"}</button></div>`);
+    });
+    customs.forEach((song, index) => {
+      rows.push(`<div style="display:flex;align-items:center;gap:8px;"><span style="color:#7ee08a;font:11px Rajdhani;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">♪ ${song.name || "Custom song"} <span style="color:#5a6572;">(yours)</span></span><button type="button" class="pl-btn" data-action="remove-custom" data-index="${index}" style="${btnStyle}">REMOVE</button></div>`);
+    });
+    if (!rows.length) {
+      rows.push('<div style="color:#8a94a2;font:11px Rajdhani;">Playlist empty — add a song below or re-add a built-in one.</div>');
+    }
+    box.innerHTML = rows.join("");
   }
 
   function openSettings() {
@@ -1637,8 +1706,7 @@
     $("setting-traffic").value = data.settings.traffic ? "on" : "off";
     $("setting-sound").value = data.settings.sound ? "on" : "off";
     $("setting-music").value = data.settings.music ? "on" : "off";
-    const radioInput = $("setting-radio-url");
-    if (radioInput) radioInput.value = data.settings.radioUrl || "";
+    renderPlaylistManager();
     const shakeSlider = $("setting-shake");
     shakeSlider.value = Math.round(data.settings.shake * 100);
     $("setting-shake-value").textContent = shakeSlider.value + "%";
@@ -2421,12 +2489,55 @@
     if (event.target.closest("#radio-url-save")) {
       const input = $("setting-radio-url");
       if (input) {
-        data.settings.radioUrl = input.value.trim();
+        const url = input.value.trim();
+        if (!url) {
+          alert("Paste a DIRECT link to an audio file (.mp3 / .ogg / .wav) — not a page like YouTube.");
+        } else if (!/^https?:\/\//i.test(url)) {
+          alert("That doesn't look like a URL — it should start with https://");
+        } else if ((data.settings.customSongs || []).some(s => s.url === url)) {
+          alert("That song is already in your playlist.");
+        } else {
+          let name = "Custom song";
+          try {
+            const tail = decodeURIComponent(url.split("?")[0].split("/").pop() || "");
+            const cleaned = tail.replace(/\.(mp3|ogg|wav|m4a|opus)$/i, "").replace(/[_-]+/g, " ").trim();
+            if (cleaned) name = cleaned.slice(0, 48);
+          } catch (error) {}
+          if (!Array.isArray(data.settings.customSongs)) data.settings.customSongs = [];
+          data.settings.customSongs.push({ name, url });
+          saveGame();
+          input.value = "";
+          renderPlaylistManager();
+          updateRadio();
+          flashSaved();
+          alert(`"${name}" added to the race playlist! It plays ONLY during races when RACE MUSIC is ON.`);
+        }
+      }
+      return;
+    }
+    const plBtn = event.target.closest(".pl-btn");
+    if (plBtn) {
+      const action = plBtn.getAttribute("data-action");
+      if (action === "add" || action === "remove") {
+        const file = plBtn.getAttribute("data-file");
+        if (!Array.isArray(data.settings.playlist)) data.settings.playlist = [];
+        if (action === "add" && !data.settings.playlist.includes(file)) {
+          data.settings.playlist.push(file);
+        } else if (action === "remove") {
+          data.settings.playlist = data.settings.playlist.filter(f => f !== file);
+        }
         saveGame();
+        renderPlaylistManager();
         updateRadio();
         flashSaved();
-        if (data.settings.radioUrl) {
-          alert("Radio URL saved! It overrides the built-in playlist and plays ONLY during races when RACE MUSIC is ON. Leave it empty to use the built-in songs.");
+      } else if (action === "remove-custom") {
+        const index = parseInt(plBtn.getAttribute("data-index"), 10);
+        if (Array.isArray(data.settings.customSongs) && data.settings.customSongs[index]) {
+          data.settings.customSongs.splice(index, 1);
+          saveGame();
+          renderPlaylistManager();
+          updateRadio();
+          flashSaved();
         }
       }
       return;
@@ -3243,6 +3354,8 @@
     race.angVel = 0;
     race.lateralVel = 0;
     race.slipAngle = 0;
+    race.driftBlend = 0;
+    race.smCurv = 0;
     race.lateral = -0.9;
     race.rivalDistance = 0;
     race.rivalSpeed = 0;
@@ -3353,6 +3466,8 @@
     race.angVel = 0;
     race.lateralVel = 0;
     race.slipAngle = 0;
+    race.driftBlend = 0;
+    race.smCurv = 0;
     race.lateral = -0.9;
     race.p2 = { distance: 0, speed: 0, lateral: 0.9, headingOffset: 0, steering: 0 };
     race.ghost = null;
@@ -3409,6 +3524,8 @@
     race.angVel = 0;
     race.lateralVel = 0;
     race.slipAngle = 0;
+    race.driftBlend = 0;
+    race.smCurv = 0;
     race.lateral = -0.9;
     race.ghost = null;
     race.ghostSamples = [];
@@ -3817,9 +3934,9 @@
     //     where the nose points (counter-steer "pull" through hairpins).
     //   CURVATURE_SLIDE_SCALE — how hard corners bend the car's nose
     //     away from where you're pointing (understeer push outward).
-    const ICE_LATERAL_RETENTION = 0.955;
+    const ICE_LATERAL_RETENTION = 0.964;
     const STEER_ANGULAR_ACCEL = 9.5;
-    const THRUST_PULL_FACTOR = 0.85;
+    const THRUST_PULL_FACTOR = 0.9;
     const CURVATURE_SLIDE_SCALE = 1.0;
 
     if (race.angVel === undefined) race.angVel = 0;
@@ -3836,18 +3953,20 @@
     race.playerJumpTimer = Math.max(0, (race.playerJumpTimer || 0) - dt);
     race.playerJumpCooldown = Math.max(0, (race.playerJumpCooldown || 0) - dt);
 
+    race.smCurv = lerp(race.smCurv || 0, curvature, clamp(dt * 10, 0, 1));
+
     const airborne = race.playerJumpTimer > 0;
     if (!airborne) {
-      const targetAngRate = race.steering * turnRate - curvature * speedMps * CURVATURE_SLIDE_SCALE;
+      const targetAngRate = race.steering * turnRate - race.smCurv * speedMps * CURVATURE_SLIDE_SCALE;
       race.angVel = lerp(race.angVel, targetAngRate, clamp(STEER_ANGULAR_ACCEL * dt, 0, 1));
 
       if (driftKey && race.speed > 35) {
-        race.angVel += race.steering * (5 + car.drift * 0.055) * dt;
+        race.angVel += race.steering * (6 + car.drift * 0.065) * dt;
       }
 
       race.headingOffset += race.angVel * dt;
 
-      const alignmentStrength = driftKey ? 0.55 : 1.6;
+      const alignmentStrength = driftKey ? 0.5 : 1.6 - 1.1 * (race.driftBlend || 0);
       race.headingOffset *= Math.exp(-alignmentStrength * dt);
       race.headingOffset = clamp(race.headingOffset, -1.15, 1.15);
     } else {
@@ -3857,7 +3976,9 @@
 
     const travelAngle = Math.atan2(race.lateralVel, Math.max(6, speedMps));
     race.slipAngle = race.headingOffset - travelAngle;
-    race.drifting = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.22);
+    const wantDrift = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.22);
+    race.driftBlend = clamp((race.driftBlend || 0) + (wantDrift ? 1 : -1) * dt * 4, 0, 1);
+    race.drifting = !airborne && (driftKey || race.driftBlend > 0.5);
 
     if (
       currentCourse().id === "irohazaka" &&
@@ -3878,11 +3999,12 @@
     if (race.playerJumpTimer <= 0) {
       const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
       const driftStatFactor = 1 - car.drift / 260;
-      let gripResponse = 3.4 * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
+      let gripResponse = 3.1 * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
+      gripResponse *= 1 - 0.68 * (race.driftBlend || 0);
       if (driftKey) gripResponse *= 0.32;
       if (race.speed > 120) gripResponse *= 0.85;
 
-      const lateralGrip = race.drifting ? 1.0 : 0.8;
+      const lateralGrip = 0.8 + 0.2 * (race.driftBlend || 0);
       const noseLateral = speedMps * Math.sin(race.headingOffset) * gripMultiplier * lateralGrip;
       race.lateralVel += (noseLateral - race.lateralVel) * clamp(gripResponse * dt, 0, 1);
 
@@ -6526,7 +6648,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.3 ON-ICE DRIFT";
+  const BUILD_TAG = "v3.3.5 SMOOTH ICE";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

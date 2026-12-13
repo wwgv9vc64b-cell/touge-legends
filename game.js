@@ -1460,6 +1460,35 @@
     return url;
   }
 
+  const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/img/cars/"];
+  const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo" };
+  const carPhotoState = new Map();
+
+  function setCarPortrait(img, model, color) {
+    const state = carPhotoState.get(model);
+    if (state !== undefined) {
+      if (state === "fail") { img.classList.remove("car-photo"); img.src = carArtPixel(model, color); }
+      else { img.classList.add("car-photo"); img.src = state; }
+      return;
+    }
+    const sources = CAR_PHOTO_BASES.map(base => base + model + ".png");
+    let idx = 0;
+    img.classList.remove("car-photo");
+    img.onload = () => {
+      carPhotoState.set(model, img.src);
+      img.classList.add("car-photo");
+    };
+    img.onerror = () => {
+      idx++;
+      if (idx < sources.length) { img.src = sources[idx]; return; }
+      img.onload = null;
+      carPhotoState.set(model, "fail");
+      img.classList.remove("car-photo");
+      img.src = carArtPixel(model, color);
+    };
+    img.src = sources[0];
+  }
+
   // ---------------------------------------------------------
   // SAFE SCREEN INSERTION (works with or without #game)
   // ---------------------------------------------------------
@@ -1525,6 +1554,7 @@
       .rival-card { overflow:hidden; }
       .rival-header-art { display:flex; align-items:center; gap:13px; margin-bottom:10px; }
       .rival-car-art { width:100px; height:42px; object-fit:contain; flex:0 0 100px; image-rendering:pixelated; filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
+      .car-option .garage-car-art.car-photo, .garage-preview-art.car-photo, .rival-car-art.car-photo { image-rendering:auto; }
       .rival-info { flex:1; min-width:0; }
       .rival-chart { display:grid; gap:7px; margin:12px 0; text-align:left; }
       .rival-chart-row { display:grid; grid-template-columns:92px 1fr 42px; align-items:center; gap:7px; font-size:10px; }
@@ -2081,7 +2111,7 @@
       const art = document.createElement("img");
       art.className = "rival-car-art";
       art.alt = rival.car + " illustration";
-      art.src = carArtPixel(rival.carId, rival.carColor);
+      setCarPortrait(art, RIVAL_PHOTO[rival.id] || rival.carId, rival.carColor);
       const header = document.createElement("div");
       header.className = "rival-header-art";
       const info = document.createElement("div");
@@ -2159,7 +2189,7 @@
       const art = document.createElement("img");
       art.className = "rival-car-art";
       art.alt = rival.car + " illustration";
-      art.src = carArtPixel(rival.carId, rival.carColor);
+      setCarPortrait(art, RIVAL_PHOTO[rival.id] || rival.carId, rival.carColor);
       const header = document.createElement("div");
       header.className = "rival-header-art";
       const info = document.createElement("div");
@@ -2295,7 +2325,7 @@
         card.className = "car-option" + (selected ? " selected" : "");
         const art = document.createElement("img");
         art.className = "garage-car-art";
-        art.src = carArtPixel(car.model, getCarColor(car));
+        setCarPortrait(art, car.model, getCarColor(car));
         art.alt = car.name + " illustration";
         const info = document.createElement("div");
         info.className = "garage-car-info";
@@ -2396,7 +2426,7 @@
         previewArt.className = "garage-preview-art";
         preview.appendChild(previewArt);
       }
-      previewArt.src = carArtPixel(currentCar().model, getCarColor(currentCar()));
+      setCarPortrait(previewArt, currentCar().model, getCarColor(currentCar()));
       previewArt.alt = currentCar().name + " preview";
     }
     if ($("preview-name")) $("preview-name").textContent = currentCar().shortName;
@@ -6674,7 +6704,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.6 AI BRAINS";
+  const BUILD_TAG = "v3.3.7 CAR PHOTOS";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

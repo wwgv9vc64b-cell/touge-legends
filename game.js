@@ -5402,7 +5402,7 @@
   // CAR BODY SHAPES (top-down)
   // ---------------------------------------------------------
 
-  const CAR_TOP_BASES = ["img/cars/top/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@a92feb3aa674a6fc2ebf214e8237399d5e590cab/img/cars/top/"];
+  const CAR_TOP_BASES = ["img/cars/top/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/img/cars/top/"];
   const carTopImgCache = new Map();
   const carTopTintCache = new Map();
 
@@ -7117,7 +7117,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.18 TURBO SPOOL";
+  const BUILD_TAG = "v3.4.19 FD TOP SPRITE";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

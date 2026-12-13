@@ -3241,6 +3241,9 @@
     race.speed = 0;
     race.steering = 0;
     race.headingOffset = 0;
+    race.angVel = 0;
+    race.lateralVel = 0;
+    race.slipAngle = 0;
     race.lateral = -0.9;
     race.rivalDistance = 0;
     race.rivalSpeed = 0;
@@ -3348,6 +3351,9 @@
     race.speed = 0;
     race.steering = 0;
     race.headingOffset = 0;
+    race.angVel = 0;
+    race.lateralVel = 0;
+    race.slipAngle = 0;
     race.lateral = -0.9;
     race.p2 = { distance: 0, speed: 0, lateral: 0.9, headingOffset: 0, steering: 0 };
     race.ghost = null;
@@ -3401,6 +3407,9 @@
     race.speed = 0;
     race.steering = 0;
     race.headingOffset = 0;
+    race.angVel = 0;
+    race.lateralVel = 0;
+    race.slipAngle = 0;
     race.lateral = -0.9;
     race.ghost = null;
     race.ghostSamples = [];
@@ -3628,6 +3637,7 @@
     const impactFactor = clamp(Math.abs(race.headingOffset) * 1.4 + race.speed / 220, 0.15, 1);
     race.speed = Math.max(0, race.speed - 38 * impactFactor);
     race.headingOffset = -Math.sign(race.lateral) * Math.abs(race.headingOffset) * 0.35;
+    race.lateralVel *= -0.22;
     race.shake = Math.max(race.shake, 2.4 + impactFactor * 2.5);
 
     if (Math.random() < 0.65) {
@@ -3799,6 +3809,24 @@
       }
     }
 
+    // ---- ON-ICE DRIFT PHYSICS (Initial D: Drift Stage feel) ----
+    // Tuning constants — tweak these to change the slipperiness:
+    //   ICE_LATERAL_RETENTION — how much sideways momentum survives each
+    //     frame (0.955 = very icy; 0.90 = grippier; scale: 1/60s frame).
+    //   STEER_ANGULAR_ACCEL — how fast the nose builds rotation speed.
+    //   THRUST_PULL_FACTOR — how strongly throttle pulls the car toward
+    //     where the nose points (counter-steer "pull" through hairpins).
+    //   CURVATURE_SLIDE_SCALE — how hard corners bend the car's nose
+    //     away from where you're pointing (understeer push outward).
+    const ICE_LATERAL_RETENTION = 0.955;
+    const STEER_ANGULAR_ACCEL = 9.5;
+    const THRUST_PULL_FACTOR = 0.85;
+    const CURVATURE_SLIDE_SCALE = 1.0;
+
+    if (race.angVel === undefined) race.angVel = 0;
+    if (race.lateralVel === undefined) race.lateralVel = 0;
+    if (race.slipAngle === undefined) race.slipAngle = 0;
+
     const steerResponse = 5.8 + handlingBonus * 1.5;
     race.steering = lerp(race.steering, steeringInput, clamp(dt * steerResponse, 0, 1));
 
@@ -3811,16 +3839,26 @@
 
     const airborne = race.playerJumpTimer > 0;
     if (!airborne) {
-      race.headingOffset += (race.steering * turnRate - curvature * speedMps) * dt;
+      const targetAngRate = race.steering * turnRate - curvature * speedMps * CURVATURE_SLIDE_SCALE;
+      race.angVel = lerp(race.angVel, targetAngRate, clamp(STEER_ANGULAR_ACCEL * dt, 0, 1));
 
-      const alignmentStrength = driftKey ? 0.25 : 0.55;
+      if (driftKey && race.speed > 35) {
+        race.angVel += race.steering * (5 + car.drift * 0.055) * dt;
+      }
+
+      race.headingOffset += race.angVel * dt;
+
+      const alignmentStrength = driftKey ? 0.55 : 1.6;
       race.headingOffset *= Math.exp(-alignmentStrength * dt);
       race.headingOffset = clamp(race.headingOffset, -1.15, 1.15);
     } else {
+      race.angVel *= Math.exp(-1.6 * dt);
       race.headingOffset *= Math.exp(-0.9 * dt);
     }
 
-    race.drifting = driftKey && race.speed > 35 && !airborne;
+    const travelAngle = Math.atan2(race.lateralVel, Math.max(6, speedMps));
+    race.slipAngle = race.headingOffset - travelAngle;
+    race.drifting = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.22);
 
     if (
       currentCourse().id === "irohazaka" &&
@@ -3838,16 +3876,38 @@
       data.stats.jumps = (data.stats.jumps || 0) + 1;
     }
 
-    const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
-    const lateralGrip = race.drifting ? 1.08 : 0.76;
-
     if (race.playerJumpTimer <= 0) {
-      race.lateral += speedMps * Math.sin(race.headingOffset) * lateralGrip * gripMultiplier * dt;
-    }
+      const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
+      const driftStatFactor = 1 - car.drift / 260;
+      let gripResponse = 3.4 * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
+      if (driftKey) gripResponse *= 0.32;
+      if (race.speed > 120) gripResponse *= 0.85;
 
-    if (!steeringInput && !race.drifting) {
-      const centering = clamp(-race.lateral * 0.12, -0.65, 0.65);
-      race.lateral += centering * dt;
+      const lateralGrip = race.drifting ? 1.0 : 0.8;
+      const noseLateral = speedMps * Math.sin(race.headingOffset) * gripMultiplier * lateralGrip;
+      race.lateralVel += (noseLateral - race.lateralVel) * clamp(gripResponse * dt, 0, 1);
+
+      let thrustAccel = 0;
+      if (accelerating) {
+        const speedRatio = race.speed / Math.max(1, maxSpeed);
+        thrustAccel += acceleration * 0.56 * Math.max(0.16, 1 - speedRatio * speedRatio * 0.9);
+      }
+      if (race.boosting) thrustAccel += 48;
+      if (thrustAccel > 0) {
+        race.lateralVel += thrustAccel * KMH_TO_MPS * Math.sin(race.headingOffset) * THRUST_PULL_FACTOR * dt;
+      }
+
+      const iceDamp = -Math.log(ICE_LATERAL_RETENTION) * 60;
+      race.lateralVel *= Math.exp(-iceDamp * dt);
+
+      race.lateralVel += -race.lateral * 0.04 * dt;
+
+      if (race.speed < 25) {
+        race.lateralVel *= Math.exp(-3.5 * dt);
+        race.lateralVel += -race.lateral * 0.25 * dt;
+      }
+
+      race.lateral += race.lateralVel * dt;
     }
 
     const roadEdge = ROAD_HALF_WIDTH - 0.55;

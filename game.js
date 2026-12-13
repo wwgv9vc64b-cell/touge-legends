@@ -2454,9 +2454,14 @@
           const discount = dealerFeatured()?.id === car.id;
           status.textContent = moneyText(dealerPrice(car)) + (discount ? " · DEALER SPECIAL -30%" : "");
         } else {
-          const rivalName = RIVALS[car.unlockRival]?.name || "its rival";
           status.className = "lock-tag";
-          status.textContent = "🔒 DEFEAT " + rivalName;
+          const rivalName = RIVALS[car.unlockRival]?.name || "its rival";
+          const rivalDone = !car.unlockRival || hasDefeated(car.unlockRival);
+          const repMissing = Math.max(0, (car.repRequired || 0) - Math.floor(data.totalDriftPoints));
+          const bits = [];
+          if (!rivalDone) bits.push("DEFEAT " + rivalName);
+          if (repMissing > 0) bits.push(repText(repMissing) + " MORE REP");
+          status.textContent = "🔒 " + (bits.length ? bits.join(" · ") : "REQUIREMENTS NOT MET");
         }
         const description = document.createElement("span");
         const power = "PWR " + powerRating(car.id, ownsCar(car.id));
@@ -2573,8 +2578,8 @@
         <div class="rival-chart-track"><div class="rival-chart-fill" style="width:${Math.round(Math.min(100, (val / max) * 100))}%"></div></div>
         <span class="rival-chart-value">${val}${suffix || ""}</span></div>`;
       const reqBits = [];
-      if (shownCar.unlockRival) reqBits.push("DEFEAT " + (RIVALS[shownCar.unlockRival]?.name || shownCar.unlockRival));
-      if (shownCar.repRequired > 0) reqBits.push(repText(shownCar.repRequired) + " REP (SPENT ON PURCHASE)");
+      if (shownCar.unlockRival) reqBits.push((hasDefeated(shownCar.unlockRival) ? "✔ " : "✘ ") + "DEFEAT " + (RIVALS[shownCar.unlockRival]?.name || shownCar.unlockRival));
+      if (shownCar.repRequired > 0) reqBits.push((data.totalDriftPoints >= shownCar.repRequired ? "✔ " : "✘ ") + repText(shownCar.repRequired) + " REP (SPENT ON PURCHASE)");
       $("car-stats").innerHTML = `<div class="rival-chart">
         ${chartRow("TOP SPEED", shownCar.speed, 220, " KM/H")}
         ${chartRow("ACCELERATION", shownCar.acceleration, 120)}
@@ -2584,7 +2589,7 @@
       <div class="car-req-box">
         PRICE <strong>${moneyText(dealerPrice(shownCar))}</strong><br>
         REQUIREMENTS: ${reqBits.length ? reqBits.join(" · ") : "NONE — BUY ANYTIME"}<br>
-        POWER RATING <strong>${powerRating(shownCar.id)}</strong>
+        YOU HAVE <strong>${moneyText(data.money)}</strong> · <strong>${repText(data.totalDriftPoints)}</strong>
       </div>`;
     }
 
@@ -6850,7 +6855,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.1 OPEN SHOWROOM";
+  const BUILD_TAG = "v3.4.2 CLEAR LOCKS";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

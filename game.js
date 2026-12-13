@@ -772,6 +772,22 @@
     }, 600);
   }
 
+  function injectFullscreenButton() {
+    const profile = document.querySelector(".profile");
+    const header = document.querySelector(".arcade-header");
+    if (!header || document.getElementById("fullscreen-btn")) return;
+    const btn = document.createElement("button");
+    btn.id = "fullscreen-btn";
+    btn.textContent = "\u26F6 FULLSCREEN";
+    btn.title = "Toggle fullscreen (press F anytime)";
+    btn.addEventListener("click", toggleFullscreen);
+    if (profile && profile.parentNode) {
+      profile.parentNode.insertBefore(btn, profile.nextSibling);
+    } else {
+      header.appendChild(btn);
+    }
+  }
+
   ["fullscreenchange", "webkitfullscreenchange"].forEach(name => {
     document.addEventListener(name, () => {
       const btn = document.getElementById("fullscreen-btn");
@@ -6823,6 +6839,7 @@
   }
 
   safeStep("menu styles", ensureMenuStyles);
+  safeStep("fullscreen button", injectFullscreenButton);
   safeStep("v3.3 styles", ensureV33Styles);
   safeStep("settings screen", ensureSettingsScreen);
   safeStep("two player screen", ensureTwoPlayerScreen);
@@ -6855,7 +6872,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.2 CLEAR LOCKS";
+  const BUILD_TAG = "v3.4.3 BUTTON BACK";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

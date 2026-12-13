@@ -1552,7 +1552,9 @@
       .car-buy-btn { margin-top:8px; padding:8px 22px; border:1px solid #2f7a3d; background:#173321; color:#7dff9b; font:11px Orbitron; letter-spacing:2px; cursor:pointer; }
       .car-buy-btn:hover { background:#1e4529; }
       .car-option .lock-tag { color:#ff9b6b; font-size:10px; }
-      .garage-preview-art { display:block; width:min(85%,300px); height:auto; max-height:170px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); object-fit:contain; pointer-events:none; image-rendering:pixelated; filter:drop-shadow(0 12px 14px rgba(0,0,0,.65)); z-index:2; }
+      .garage-preview-art { display:block; position:static; transform:none; width:auto; max-width:100%; max-height:178px; object-fit:contain; filter:drop-shadow(0 10px 12px rgba(0,0,0,.6)); z-index:2; }
+      .car-preview { height:auto !important; min-height:0; padding:14px 14px 12px; gap:10px; box-sizing:border-box; }
+      .garage-photo-stage { display:flex; justify-content:center; align-items:center; width:100%; min-height:186px; padding:10px; background:linear-gradient(180deg,rgba(8,12,19,.72),rgba(8,12,19,.45)); border:1px solid rgba(140,160,190,.28); border-radius:4px; box-sizing:border-box; box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 6px 14px rgba(0,0,0,.35); }
       .rival-card { overflow:hidden; }
       .rival-header-art { display:flex; align-items:center; gap:13px; margin-bottom:10px; }
       .rival-car-art { width:100px; height:42px; object-fit:contain; flex:0 0 100px; image-rendering:pixelated; filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
@@ -2424,11 +2426,19 @@
     const preview = $("car-preview");
     if (preview) {
       preview.style.position = "relative";
+      let stage = preview.querySelector(".garage-photo-stage");
+      if (!stage) {
+        stage = document.createElement("div");
+        stage.className = "garage-photo-stage";
+        preview.appendChild(stage);
+      }
       let previewArt = preview.querySelector(".garage-preview-art");
       if (!previewArt) {
         previewArt = document.createElement("img");
         previewArt.className = "garage-preview-art";
-        preview.appendChild(previewArt);
+        stage.appendChild(previewArt);
+      } else if (previewArt.parentNode !== stage) {
+        stage.appendChild(previewArt);
       }
       const shown = browsingCar();
       setCarPortrait(previewArt, shown.model, getCarColor(shown));
@@ -6733,7 +6743,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.8 SHOWROOM";
+  const BUILD_TAG = "v3.3.9 SHOWROOM FIT";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

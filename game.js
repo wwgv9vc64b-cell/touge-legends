@@ -1460,7 +1460,7 @@
     return url;
   }
 
-  const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@f8117c3477d48a033c5cb7b5dad9b13ed2414815/img/cars/"];
+  const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@fe18812ce6e03d99ca414949d031dcde4d86a5f3/img/cars/"];
   const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo" };
   const carPhotoState = new Map();
 
@@ -6946,7 +6946,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.11 IKETANI";
+  const BUILD_TAG = "v3.4.12 TRUE HOACHIROKU";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

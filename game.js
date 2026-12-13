@@ -3994,28 +3994,31 @@
       const fade = s.life < 0.28 ? s.life / 0.28 : 1;
       ctx.globalAlpha = clamp(fade, 0, 1);
       const chars = s.text.split("");
-      const base = 36 * s.scale * pop;
-      const sizes = chars.map((ch, i) => base * (0.6 + (i / Math.max(1, chars.length - 1)) * 0.8));
-      let total = 0;
-      sizes.forEach(sz => { total += sz * 0.7; });
-      let cx = s.x - total / 2;
+      const base = 46 * s.scale * pop;
+      const sizes = chars.map((ch, i) => base * (0.62 + (i / Math.max(1, chars.length - 1)) * 0.78));
+      let cy = s.y;
+      const totalH = sizes.reduce((a, sz) => a + sz * 0.72, 0);
+      cy -= totalH / 2;
       chars.forEach((ch, i) => {
         const sz = sizes[i];
         ctx.save();
-        ctx.translate(cx + sz * 0.35, s.y + (i % 2 ? sz * 0.16 : -sz * 0.12) + Math.sin(i * 2.1 + age * 6) * 2);
-        ctx.rotate(s.rot + (i % 2 ? 0.24 : -0.28) + Math.sin(i * 3.3) * 0.07);
-        ctx.transform(1, 0, -0.24, 1, 0, 0);
+        ctx.translate(
+          s.x + (i % 2 ? sz * 0.18 : -sz * 0.14) + Math.sin(i * 2.4 + age * 22) * 4,
+          cy + sz * 0.36 + Math.cos(i * 1.9 + age * 18) * 4
+        );
+        ctx.rotate(s.rot + (i % 2 ? 0.26 : -0.3) + Math.sin(i * 3.3 + age * 14) * 0.09);
+        ctx.transform(1, 0, -0.26, 1, 0, 0);
         ctx.font = "900 " + sz + 'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
-        ctx.lineWidth = sz * 0.3;
+        ctx.lineWidth = sz * 0.32;
         ctx.strokeStyle = "rgba(35,35,40,0.5)";
         ctx.strokeText(ch, sz * 0.05, sz * 0.06);
-        ctx.lineWidth = sz * 0.19;
+        ctx.lineWidth = sz * 0.2;
         ctx.strokeStyle = "#0a0a0a";
         ctx.strokeText(ch, 0, 0);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(ch, 0, 0);
         ctx.restore();
-        cx += sz * 0.7;
+        cy += sz * 0.72;
       });
     });
     ctx.restore();
@@ -4377,14 +4380,14 @@
       if (race.screamCooldown <= 0 && Math.abs(race.smCurv || 0) > 0.034 && race.speed > 45) {
         race.screams.push({
           text: "\u30AE\u30E3\u30A1\u30A1\u30A1",
-          x: W * 0.74 + random(-26, 26),
-          y: H * 0.38 + random(-22, 22),
-          vx: random(-18, 8),
-          vy: random(-36, -14),
+          x: W * 0.8 + random(-18, 18),
+          y: H * 0.26 + random(-16, 16),
+          vx: random(-14, 6),
+          vy: random(-22, -6),
           life: 1.0,
           maxLife: 1.0,
-          rot: random(-0.1, 0.1),
-          scale: random(0.9, 1.15)
+          rot: random(-0.08, 0.08),
+          scale: random(0.95, 1.2)
         });
         race.screamCooldown = 1.1 + Math.random() * 0.5;
       }
@@ -7035,7 +7038,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.16 RAREGAKI";
+  const BUILD_TAG = "v3.4.17 SCREAM V";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

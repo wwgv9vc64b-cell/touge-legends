@@ -555,7 +555,7 @@
     "bgm_16.ogg", "bgm_17.ogg", "bgm_18.ogg", "bgm_19.ogg", "bgm_20.ogg",
     "bgm_21.ogg", "bgm_22.ogg", "bgm_23.ogg", "bgm_24.ogg", "bgm_25.ogg",
     "bgm_26.ogg", "bgm_27.ogg", "bgm_28.ogg", "bgm_29.ogg", "bgm_30.ogg",
-    "bgm_31.ogg", "bgm_32.ogg", "bgm_33.ogg", "bgm_34.ogg"
+    "bgm_31.ogg", "bgm_32.ogg", "bgm_33.ogg", "bgm_34.ogg", "bgm_35.ogg"
   ];
   const BGM_BASE = "https://wwgv9vc64b-cell.github.io/touge-legends/music/";
 

@@ -207,6 +207,16 @@ font: 11px Orbitron;
 font-weight: 800;
 }
 .course-card button:disabled { background: #3b4555; color: #8792a1; cursor: not-allowed; }
+.course-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.course-actions button { margin-top: 15px; background: var(--orange); border: 0; padding: 10px 4px; font: 10px Orbitron; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.course-actions .mode-btn { background: #2c3a4d; color: #dfe6ee; border: 1px solid #4b5b70; }
+.mode-btn:hover { border-color: var(--orange); }
+
+.profile-stats { display: flex; gap: 8px; justify-content: flex-end; margin-top: 3px; }
+.profile-stat { display: flex; flex-direction: column; gap: 1px; border: 1px solid #344054; background: #121a26; padding: 3px 9px 4px; text-align: right; min-width: 96px; }
+.profile-stat div { color: #8a97a8; font: 8px Orbitron; letter-spacing: 2px; }
+.profile-stat #cash { font-size: 14px; }
+.profile-stat strong { font: 12px Orbitron; }
 
 .rival-card .difficulty { color: var(--yellow); font: 10px Orbitron; }
 

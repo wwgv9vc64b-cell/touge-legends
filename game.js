@@ -1595,11 +1595,16 @@
       .rival-power { color:var(--yellow); font:11px Orbitron; margin:4px 0; }
       .rival-description { font-size:12px; opacity:.8; margin:8px 0; }
       .seasonal-tag { color:#7ee08a; font:10px Orbitron; letter-spacing:1px; }
-      .course-actions { display:flex; gap:8px; flex-wrap:wrap; }
-      .course-actions button { flex:1; min-width:86px; margin-top:15px; background:var(--orange); border:0; padding:10px 6px; font:11px Orbitron; font-weight:800; }
+      .course-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      .course-actions button { margin-top:15px; background:var(--orange); border:0; padding:10px 4px; font:10px Orbitron; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .course-actions .mode-btn { background:#2c3a4d; color:#dfe6ee; border:1px solid #4b5b70; }
       .mode-btn:hover { border-color:var(--orange); }
       .rep-note { color:#ffb13b; font-size:11px; margin:6px 0; }
+      .profile-stats { display:flex; gap:8px; justify-content:flex-end; margin-top:3px; }
+      .profile-stat { display:flex; flex-direction:column; gap:1px; border:1px solid #344054; background:#121a26; padding:3px 9px 4px; text-align:right; min-width:96px; }
+      .profile-stat div { color:#8a97a8; font:8px Orbitron; letter-spacing:2px; }
+      .profile-stat #cash { font-size:14px; }
+      .profile-stat strong { font:12px Orbitron; }
       .secret-card { grid-column:1 / -1; border-color:#7a5cff !important; background:linear-gradient(145deg,#1a1b33,#101322); }
       .secret-card h3 { color:#c9b8ff; }
       .legend-card { grid-column:1 / -1; border-color:#ffd000 !important; background:linear-gradient(145deg,#33290f,#101322); }
@@ -2925,15 +2930,30 @@
   function injectProfileRep() {
     const profile = document.querySelector(".profile");
     if (!profile || $("profile-rep")) return;
-    const label = document.createElement("div");
-    label.textContent = "REPUTATION";
-    const value = document.createElement("strong");
-    value.id = "profile-rep";
-    value.style.color = "#ffb13b";
-    profile.appendChild(label);
-    profile.appendChild(value);
+    const stats = document.createElement("div");
+    stats.className = "profile-stats";
+    const moneyBox = document.createElement("div");
+    moneyBox.className = "profile-stat";
+    const moneyLabel = document.createElement("div");
+    moneyLabel.textContent = "MONEY";
+    const cash = $("cash");
+    if (cash) {
+      moneyBox.appendChild(moneyLabel);
+      moneyBox.appendChild(cash);
+    }
+    const repBox = document.createElement("div");
+    repBox.className = "profile-stat";
+    const repLabel = document.createElement("div");
+    repLabel.textContent = "REPUTATION";
+    const repValue = document.createElement("strong");
+    repValue.id = "profile-rep";
+    repValue.style.color = "#ffb13b";
+    repBox.appendChild(repLabel);
+    repBox.appendChild(repValue);
+    if (cash) stats.appendChild(moneyBox);
+    stats.appendChild(repBox);
+    profile.appendChild(stats);
   }
-
   // ---------------------------------------------------------
   // HUD HELPERS
   // ---------------------------------------------------------
@@ -3083,7 +3103,7 @@
           <div class="drift-combo" id="hud-combo">1.0x COMBO</div>
           <div class="drift-status" id="hud-drift-status">READY</div>
         </div>
-        <div class="arcade-hud-panel boost-panel" style="position:absolute;left:12px;bottom:50px;width:196px;margin:0;z-index:25;">
+        <div class="arcade-hud-panel boost-panel" style="position:absolute;left:12px;top:148px;width:196px;margin:0;z-index:25;">
           <div class="boost-heading"><span>BOOST</span><strong id="hud-boost-number">100%</strong></div>
           <div class="arcade-boost-track"><div class="arcade-boost-fill" id="hud-boost-fill"></div></div>
           <div class="drift-status">SHIFT · USE BOOST</div>
@@ -3508,6 +3528,8 @@
     race.shake = 0;
     race.particles = [];
     race.tireMarks = [];
+    race.screams = [];
+    race.screamCooldown = 0;
     race.weather = chooseWeather();
     race.weatherParticles = [];
     race.rainChecked = false;
@@ -3943,14 +3965,51 @@
   }
 
   function updateParticles(dt) {
+    race.screamCooldown = Math.max(0, (race.screamCooldown || 0) - dt);
     race.particles.forEach(p => {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.life -= dt;
     });
     race.particles = race.particles.filter(p => p.life > 0);
+    (race.screams || []).forEach(s => {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt;
+    });
+    race.screams = (race.screams || []).filter(s => s.life > 0);
     race.tireMarks.forEach(mark => { mark.alpha -= dt * 0.025; });
     race.tireMarks = race.tireMarks.filter(mark => mark.alpha > 0);
+  }
+
+  function drawScreams() {
+    if (!race.screams || !race.screams.length) return;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    race.screams.forEach(s => {
+      const t = s.life / s.maxLife;
+      const alpha = t > 0.75 ? (1 - t) * 4 : Math.min(1, t * 3);
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      const size = 30 * s.scale;
+      ctx.font = "900 " + size + 'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
+      const chars = s.text.split("");
+      const step = size * 0.86;
+      const startX = s.x - ((chars.length - 1) * step) / 2;
+      chars.forEach((ch, i) => {
+        ctx.save();
+        ctx.translate(startX + i * step, s.y + Math.sin(i * 1.7 + s.life * 9) * 3);
+        ctx.rotate(s.rot + (i % 2 ? 0.15 : -0.17));
+        ctx.transform(1, 0, -0.18, 1, 0, 0);
+        ctx.lineWidth = Math.max(3, size * 0.16);
+        ctx.strokeStyle = "#0a0a0a";
+        ctx.strokeText(ch, 0, 0);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+    });
+    ctx.restore();
   }
 
   // ---------------------------------------------------------
@@ -4305,6 +4364,21 @@
       race.boost = Math.min(100, race.boost + dt * 3.5);
       race.shake = Math.max(race.shake, 1.1);
       createDriftParticles(gfxLevel() >= 2 ? 6 : 2);
+
+      if (race.screamCooldown <= 0 && Math.abs(race.smCurv || 0) > 0.034 && race.speed > 45) {
+        race.screams.push({
+          text: "\u30AE\u30E3\u30A1\u30A1\u30A1",
+          x: W / 2 + random(-55, 55),
+          y: PLAYER_SCREEN_Y - 85 - random(0, 40),
+          vx: random(-28, 28),
+          vy: -52,
+          life: 0.9,
+          maxLife: 0.9,
+          rot: random(-0.2, 0.2),
+          scale: random(0.85, 1.1)
+        });
+        race.screamCooldown = 1.1 + Math.random() * 0.5;
+      }
 
       if (Math.random() < 0.3) {
         race.tireMarks.push({ distance: race.distance, lateral: race.lateral, alpha: 0.7 });
@@ -6276,6 +6350,7 @@
     drawFog(getCamera());
     drawParticles();
     drawSpeedEffects();
+    drawScreams();
     drawWeather();
     ctx.restore();
     drawLighting();
@@ -6951,7 +7026,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.14 AUDIT";
+  const BUILD_TAG = "v3.4.15 DRIFT SCREAM";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

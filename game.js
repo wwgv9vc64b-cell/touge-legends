@@ -6526,6 +6526,17 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  console.log("Touge Legends v3.3 'Sound + Story + Traffic' initialized.");
+  const BUILD_TAG = "v3.3.3 ON-ICE DRIFT";
+  try {
+    if (!document.getElementById("game-build-tag")) {
+      const tag = document.createElement("div");
+      tag.id = "game-build-tag";
+      tag.textContent = "BUILD " + BUILD_TAG;
+      tag.style.cssText = "position:fixed;left:8px;bottom:6px;z-index:99999;color:#5a6572;font:9px monospace;letter-spacing:1px;pointer-events:none;text-transform:uppercase;";
+      document.body.appendChild(tag);
+    }
+  } catch (error) {}
+
+  console.log("Touge Legends " + BUILD_TAG + " initialized.");
 
 })();

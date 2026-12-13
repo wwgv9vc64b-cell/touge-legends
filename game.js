@@ -222,7 +222,7 @@
     s13: { id: "s13", name: "Nissan Silvia S13", shortName: "SILVIA S13", price: 32000, speed: 170, acceleration: 88, handling: 87, drift: 92, color: "#eeeeee", model: "s13", unlockRival: "iketani", repRequired: 6000, description: "A balanced rear-wheel-drive coupe." },
     fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 45000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 25000, description: "Twin-turbo rotary. Furious, but not unbeatable." },
     ek9: { id: "ek9", name: "Honda Civic Type R EK9", shortName: "CIVIC EK9", price: 38000, speed: 165, acceleration: 90, handling: 96, drift: 75, color: "#ffffff", model: "ek9", unlockRival: "todo", repRequired: 15000, description: "Lightweight FWD hatchback, Todo-school tuned." },
-    s15: { id: "s15", name: "Nissan Silvia S15", shortName: "SILVIA S15", price: 52000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "mako_sayuki", repRequired: 18000, description: "The orange street spec. Fast, sharp, fearless." },
+    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "KENTA'S S15", price: 52000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
     celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 48000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, description: "Turbo AWD rally coupe. Laughs at snow." },
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#f0f0f0", model: "evo3", unlockRival: "sudo", repRequired: 35000, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, description: "High-performance AWD coupe. Godzilla." },
@@ -1549,6 +1549,8 @@
       .car-option .garage-car-info strong { display:block; font-size:13px; }
       .car-option .garage-car-info span { display:block; font-size:11px; opacity:.85; }
       .car-option.selected { border-color:#ff8500 !important; }
+      .car-buy-btn { margin-top:8px; padding:8px 22px; border:1px solid #2f7a3d; background:#173321; color:#7dff9b; font:11px Orbitron; letter-spacing:2px; cursor:pointer; }
+      .car-buy-btn:hover { background:#1e4529; }
       .car-option .lock-tag { color:#ff9b6b; font-size:10px; }
       .garage-preview-art { display:block; width:min(85%,300px); height:auto; max-height:170px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); object-fit:contain; pointer-events:none; image-rendering:pixelated; filter:drop-shadow(0 12px 14px rgba(0,0,0,.65)); z-index:2; }
       .rival-card { overflow:hidden; }
@@ -2312,6 +2314,15 @@
     renderGarage();
   }
 
+  let browseCarId = null;
+
+  function browsingCar() {
+    if (browseCarId && CARS[browseCarId] && !ownsCar(browseCarId) && carUnlockedForPurchase(CARS[browseCarId])) {
+      return CARS[browseCarId];
+    }
+    return currentCar();
+  }
+
   function renderGarage() {
     ensureMenuStyles();
     const list = $("car-list");
@@ -2389,15 +2400,8 @@
             alert("Locked! Defeat " + rivalName + repNote + " to buy this car.");
             return;
           }
-          if (spendMoney(dealerPrice(car))) {
-            data.ownedCars.push(car.id);
-            data.selectedCar = car.id;
-            saveGame();
-            checkBadges();
-            renderGarage();
-          } else {
-            alert("Not enough money!");
-          }
+          browseCarId = car.id;
+          renderGarage();
         });
         list.appendChild(card);
       });
@@ -2426,19 +2430,44 @@
         previewArt.className = "garage-preview-art";
         preview.appendChild(previewArt);
       }
-      setCarPortrait(previewArt, currentCar().model, getCarColor(currentCar()));
-      previewArt.alt = currentCar().name + " preview";
+      const shown = browsingCar();
+      setCarPortrait(previewArt, shown.model, getCarColor(shown));
+      previewArt.alt = shown.name + " preview";
     }
-    if ($("preview-name")) $("preview-name").textContent = currentCar().shortName;
-    if ($("detail-name")) $("detail-name").textContent = currentCar().name;
-    if ($("detail-desc")) $("detail-desc").textContent = currentCar().description;
+    const shownCar = browsingCar();
+    if ($("preview-name")) $("preview-name").textContent = shownCar.shortName;
+    if ($("detail-name")) $("detail-name").textContent = shownCar.name;
+    if ($("detail-desc")) $("detail-desc").textContent = shownCar.description;
     if ($("car-price")) {
-      $("car-price").textContent = ownsCar(data.selectedCar)
-        ? "OWNED"
-        : moneyText(dealerPrice(currentCar()));
+      const priceEl = $("car-price");
+      priceEl.textContent = ownsCar(shownCar.id) ? "OWNED" : moneyText(dealerPrice(shownCar));
+      let buyBtn = $("car-buy-btn");
+      if (!buyBtn) {
+        buyBtn = document.createElement("button");
+        buyBtn.id = "car-buy-btn";
+        buyBtn.type = "button";
+        buyBtn.className = "car-buy-btn";
+        buyBtn.textContent = "BUY";
+        priceEl.parentNode.insertBefore(buyBtn, priceEl.nextSibling);
+      }
+      const canBuy = !ownsCar(shownCar.id) && carUnlockedForPurchase(shownCar);
+      buyBtn.style.display = canBuy ? "" : "none";
+      buyBtn.onclick = () => {
+        if (ownsCar(shownCar.id) || !carUnlockedForPurchase(shownCar)) return;
+        if (spendMoney(dealerPrice(shownCar))) {
+          data.ownedCars.push(shownCar.id);
+          data.selectedCar = shownCar.id;
+          browseCarId = null;
+          saveGame();
+          checkBadges();
+          renderGarage();
+        } else {
+          alert("Not enough money!");
+        }
+      };
     }
     if ($("car-stats")) {
-      $("car-stats").textContent = `POWER RATING ${powerRating(data.selectedCar)} · TOP SPEED ${currentCar().speed} · HANDLING ${currentCar().handling} · DRIFT ${currentCar().drift}`;
+      $("car-stats").textContent = `POWER RATING ${powerRating(shownCar.id)} · TOP SPEED ${shownCar.speed} · HANDLING ${shownCar.handling} · DRIFT ${shownCar.drift}`;
     }
 
     let compare = $("car-compare");
@@ -6704,7 +6733,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.7 CAR PHOTOS";
+  const BUILD_TAG = "v3.3.8 SHOWROOM";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

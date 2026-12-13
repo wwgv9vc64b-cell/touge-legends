@@ -214,21 +214,21 @@
   // ---------------------------------------------------------
 
   const CARS = {
-    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, description: "Lightweight rear-wheel-drive mountain racer." },
+    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, description: "Lightweight rear-wheel-drive mountain racer." },
     ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, description: "Slow but honest. Some legends start here." },
     eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 24000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
-    rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 28000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 12000, description: "Balanced rotary-powered sports coupe." },
-    sw20: { id: "sw20", name: "Toyota MR2 GT-S SW20", shortName: "MR2 SW20", price: 30000, speed: 178, acceleration: 84, handling: 85, drift: 78, color: "#c23b2e", model: "sw20", unlockRival: "kai", repRequired: 10000, description: "Mid-engine weapon. Best with air under it." },
+    rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 28000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 12000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
+    sw20: { id: "sw20", name: "Toyota MR2 GT-S SW20", shortName: "MR2 SW20", price: 30000, speed: 178, acceleration: 84, handling: 85, drift: 78, color: "#c23b2e", model: "sw20", unlockRival: "kai", repRequired: 10000, stockTurbo: true, description: "Mid-engine weapon. Best with air under it." },
     s13: { id: "s13", name: "Nissan Silvia S13", shortName: "SILVIA S13", price: 32000, speed: 170, acceleration: 88, handling: 87, drift: 92, color: "#eeeeee", model: "s13", unlockRival: "iketani", repRequired: 6000, description: "A balanced rear-wheel-drive coupe." },
-    fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 45000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 25000, description: "Twin-turbo rotary. Furious, but not unbeatable." },
+    fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 45000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 25000, stockTurbo: true, description: "Twin-turbo rotary. Furious, but not unbeatable." },
     ek9: { id: "ek9", name: "Honda Civic Type R EK9", shortName: "CIVIC EK9", price: 38000, speed: 165, acceleration: 90, handling: 96, drift: 75, color: "#ffffff", model: "ek9", unlockRival: "todo", repRequired: 15000, description: "Lightweight FWD hatchback, Todo-school tuned." },
-    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "KENTA'S S15", price: 52000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
-    celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 48000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, description: "Turbo AWD rally coupe. Laughs at snow." },
-    evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#f0f0f0", model: "evo3", unlockRival: "sudo", repRequired: 35000, description: "Emperor's rally machine. Cold, precise, brutal." },
-    r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, description: "High-performance AWD coupe. Godzilla." },
-    evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
-    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 0, secret: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." }
+    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "KENTA'S S15", price: 52000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, stockTurbo: true, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
+    celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 48000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, stockTurbo: true, description: "Turbo AWD rally coupe. Laughs at snow." },
+    evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#f0f0f0", model: "evo3", unlockRival: "sudo", repRequired: 35000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
+    r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
+    evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 0, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." }
   };
 
   // ---------------------------------------------------------
@@ -556,10 +556,47 @@
       audio.engine = { gain: engGain, filter: engFilter, o1, o2 };
       audio.tire = { gain: tGain, filter: tFilter };
       audio.noiseBuf = noiseBuf;
+      loadTurboLoop();
       return true;
     } catch (error) {
       return false;
     }
+  }
+
+  // TURBO SPOOL — looping sample (music/turbo-spool.mp3), plays only
+  // for cars that actually have a turbo: stock-turbo cars (RX-7, EVO,
+  // R32, ...) or any non-8-6 car with a TURBO KIT upgrade. The Trueno
+  // AE86s stay naturally aspirated (mechanical tuning only). Volume
+  // and pitch follow RPM while on the throttle, so it reads as spool.
+  const TURBO_SPOOL_FILE = "turbo-spool.mp3";
+
+  function loadTurboLoop() {
+    if (!audio.ctx || audio.turbo || audio.turboLoading) return;
+    audio.turboLoading = true;
+    const ctx = audio.ctx;
+    const tryFetch = url => fetch(url).then(res => {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.arrayBuffer();
+    });
+    tryFetch("music/" + TURBO_SPOOL_FILE)
+      .catch(() => tryFetch(BGM_BASE + TURBO_SPOOL_FILE))
+      .then(buf => ctx.decodeAudioData(buf))
+      .then(decoded => {
+        if (!audio.ctx) return;
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.loop = true;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        src.playbackRate.value = 0.85;
+        src.connect(gain);
+        gain.connect(audio.master);
+        src.start();
+        audio.turbo = { gain, src };
+      })
+      .catch(() => {
+        audio.turboLoading = false;
+      });
   }
 
   function ensureAudioStarted() {
@@ -579,6 +616,7 @@
     if (!data.settings.sound) {
       audio.engine.gain.gain.value = 0;
       audio.tire.gain.gain.value = 0;
+      if (audio.turbo) audio.turbo.gain.gain.value = 0;
     }
     updateRadio();
   }
@@ -695,6 +733,16 @@
     eng.gain.gain.setTargetAtTime(load, t, 0.09);
     const screech = active && race.drifting && race.speed > 30 ? 0.15 : 0;
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
+    const turbo = audio.turbo;
+    if (turbo) {
+      const spoolBand = clamp((rpm - 2400) / (8300 - 2400), 0, 1);
+      const onThrottle = active && (race.keys.KeyW || race.keys.ArrowUp);
+      const spool = onThrottle && carHasTurbo(data.selectedCar)
+        ? Math.pow(spoolBand, 1.25) * 0.26
+        : 0;
+      turbo.gain.gain.setTargetAtTime(spool, t, 0.12);
+      turbo.src.playbackRate.setTargetAtTime(0.85 + spoolBand * 0.5, t, 0.1);
+    }
   }
 
   // ---------------------------------------------------------
@@ -1017,6 +1065,16 @@
       data.carUpgrades[carId] = { engine: 0, turbo: 0, gearbox: 0, weight: 0, handling: 0, tires: 0, brakes: 0 };
     }
     data.carUpgrades[carId][key] = level;
+  }
+
+  function carTurboBlocked(carId) {
+    return !!(CARS[carId] && CARS[carId].noTurbo);
+  }
+
+  function carHasTurbo(carId) {
+    if (carTurboBlocked(carId)) return false;
+    if (CARS[carId] && CARS[carId].stockTurbo) return true;
+    return (upgradesFor(carId).turbo || 0) > 0;
   }
 
   function courseProgress(id) {
@@ -2646,6 +2704,27 @@
         const cost = upgrade.price * (level + 1);
         const row = document.createElement("div");
         row.className = "upgrade-row";
+        if (id === "turbo" && carTurboBlocked(garageCar.id)) {
+          row.innerHTML = `<span>${upgrade.name} · N/A — MECHANICAL TUNING, KEEPS IT NATURALLY ASPIRATED</span>
+            <button type="button" disabled>NO TURBO</button>`;
+          upgrades.appendChild(row);
+          return;
+        }
+        if (id === "turbo" && level === 0 && CARS[garageCar.id] && CARS[garageCar.id].stockTurbo) {
+          row.innerHTML = `<span>${upgrade.name} · LEVEL 0/5 — STOCK TURBO ALREADY SPOOLS</span>
+            <button type="button">${moneyText(cost)}</button>`;
+          row.querySelector("button").addEventListener("click", () => {
+            if (!spendMoney(cost)) {
+              alert("Not enough money!");
+              return;
+            }
+            setUpgradeLevel(garageCar.id, id, 1);
+            saveGame();
+            renderGarage();
+          });
+          upgrades.appendChild(row);
+          return;
+        }
         row.innerHTML = `<span>${upgrade.name} · LEVEL ${level}/5</span>
           <button type="button" ${level >= 5 ? "disabled" : ""}>${level >= 5 ? "MAX" : moneyText(cost)}</button>`;
         row.querySelector("button").addEventListener("click", () => {
@@ -7038,7 +7117,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.17 SCREAM V";
+  const BUILD_TAG = "v3.4.18 TURBO SPOOL";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

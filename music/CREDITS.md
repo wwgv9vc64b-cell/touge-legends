@@ -13,3 +13,9 @@ Source tracks from FreePD.com (public domain).
 
 Track uploaded by the game author; original composition made in FL Studio.
 Credit: kirbyrocket on Newgrounds.
+
+## Sound effects
+
+| File | Sound | Artist | Source | License |
+|------|-------|--------|--------|---------|
+| turbo-spool.mp3 | Car Turbo Loop | audley_fergine | [Pixabay Sound Effects](https://pixabay.com/sound-effects/) | Pixabay Content License |

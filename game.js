@@ -150,7 +150,7 @@
   // ---------------------------------------------------------
 
   function defaultSettings() {
-    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: true, radioUrl: "" };
+    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: false, radioUrl: "" };
   }
   function speedUnitLabel() {
     return data.settings.units === "mph" ? "MPH" : "KM/H";
@@ -548,16 +548,15 @@
   // RADIO URL in settings overrides the playlist.
   // ---------------------------------------------------------
 
+  // Playlist: just the community track for now — more songs get added
+  // here once they're picked. bgm_01–bgm_34 stay in the repo unused.
   const BGM_TRACKS = [
-    "bgm_01.ogg", "bgm_02.ogg", "bgm_03.ogg", "bgm_04.ogg", "bgm_05.ogg",
-    "bgm_06.ogg", "bgm_07.ogg", "bgm_08.ogg", "bgm_09.ogg", "bgm_10.ogg",
-    "bgm_11.ogg", "bgm_12.ogg", "bgm_13.ogg", "bgm_14.ogg", "bgm_15.ogg",
-    "bgm_16.ogg", "bgm_17.ogg", "bgm_18.ogg", "bgm_19.ogg", "bgm_20.ogg",
-    "bgm_21.ogg", "bgm_22.ogg", "bgm_23.ogg", "bgm_24.ogg", "bgm_25.ogg",
-    "bgm_26.ogg", "bgm_27.ogg", "bgm_28.ogg", "bgm_29.ogg", "bgm_30.ogg",
-    "bgm_31.ogg", "bgm_32.ogg", "bgm_33.ogg", "bgm_34.ogg", "bgm_35.ogg"
+    "bgm_35.ogg"
   ];
-  const BGM_BASE = "https://wwgv9vc64b-cell.github.io/touge-legends/music/";
+  // Fallback base for contexts where the relative music/ folder doesn't
+  // exist (e.g. Liveweave): jsDelivr CDN mirror of this repo, which
+  // serves the audio with correct MIME types.
+  const BGM_BASE = "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/music/";
 
   let radioEl = null;
   let radioTrack = null;

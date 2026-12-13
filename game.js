@@ -4003,9 +4003,7 @@
   // PARTICLES
   // ---------------------------------------------------------
 
-  function createDriftParticles(count = 2) {
-    const x = W / 2;
-    const y = PLAYER_SCREEN_Y + 24;
+  function createDriftParticlesAt(x, y, count = 2) {
     for (let i = 0; i < count; i++) {
       race.particles.push({
         x: x + random(-16, 16),
@@ -4019,6 +4017,10 @@
       });
     }
     pushParticleCap();
+  }
+
+  function createDriftParticles(count = 2) {
+    createDriftParticlesAt(W / 2, PLAYER_SCREEN_Y + 24, count);
   }
 
   function createSparks(x, y, count) {
@@ -4556,10 +4558,20 @@
 
     if (race.mode === "single" && !race.practice) {
       updateRival(dt);
-      if (currentSeason() === "winter" && race.rivalSpeed > 8 && gfxLevel() >= 1 && race.rivalDistance - race.lastRivalMarkDistance > 1.6) {
+      const rivalDrifting = (race.rivalDriftBlend || 0) > 0.5 && race.rivalSpeed > 30;
+      if (race.rivalSpeed > 8 && gfxLevel() >= 1 && race.rivalDistance - race.lastRivalMarkDistance > 1.6) {
         race.lastRivalMarkDistance = race.rivalDistance;
-        race.tireMarks.push({ distance: race.rivalDistance, lateral: race.rivalLateral, alpha: 0.4 });
-        if (race.tireMarks.length > 380) race.tireMarks.shift();
+        if (currentSeason() === "winter" || rivalDrifting) {
+          race.tireMarks.push({ distance: race.rivalDistance, lateral: race.rivalLateral, alpha: rivalDrifting ? 0.7 : 0.4 });
+          if (race.tireMarks.length > 380) race.tireMarks.shift();
+        }
+      }
+      if (rivalDrifting && gfxLevel() >= 2) {
+        const rivalPos = trackPosition(race.rivalDistance, race.rivalLateral);
+        const rivalScreen = worldToScreen(rivalPos.x, rivalPos.y, getCamera());
+        if (rivalScreen.x > -60 && rivalScreen.x < W + 60 && rivalScreen.y > -60 && rivalScreen.y < H + 60) {
+          createDriftParticlesAt(rivalScreen.x, rivalScreen.y + 24, 2);
+        }
       }
       updateRivalDialogue(dt, race.distance - race.rivalDistance);
     }
@@ -4819,6 +4831,11 @@
     const gap = race.distance - race.rivalDistance;
     const aiGrip = (1.0 + cornering * 0.62) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
 
+    // Smoothed curvature at the rival's own position drives hairpin
+    // behavior: clean apex line, no pacing wobble, tail-out drift.
+    race.rivalSmCurv = lerp(race.rivalSmCurv || 0, getTrackCurvature(race.rivalDistance), clamp(dt * 8, 0, 1));
+    const inHairpin = Math.abs(race.rivalSmCurv) > 0.032;
+
     // Corner-speed model: for each point ahead, compute the corner speed
     // physics allows there, then back-calculate the speed the rival can
     // carry NOW and still brake down to it in time. Rivals with high
@@ -4829,6 +4846,7 @@
       const k = Math.abs(getTrackCurvature(race.rivalDistance + d));
       if (k <= 0.002) continue;
       let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28);
+      if (k > 0.035) cs *= 1 + cornering * 0.10;
       if (style.lateBrake) cs *= 1.06;
       if (style.snowAce && currentSeason() === "winter") cs *= 1.08;
       cs *= diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.03 : 1;
@@ -4837,7 +4855,7 @@
     }
 
     const paceJitter = style.perfect ? 0.3 : 1;
-    const paceVariation = Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
+    const paceVariation = inHairpin ? 0 : Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
 
     let targetSpeed = cornerAllowed;
     targetSpeed += paceVariation;
@@ -4902,6 +4920,15 @@
       1.3 + mastery * 0.3
     );
 
+    // Hairpins: commit to the inside apex line instead of wobbling wide.
+    if (inHairpin) {
+      lineTarget = clamp(
+        race.rivalSmCurv * (300 + mastery * 150 + cornering * 90),
+        -1.35,
+        1.35
+      );
+    }
+
     const playerBehind = gap < -8 && gap > -75;
     const playerAhead = gap > 0 && gap < 120;
 
@@ -4914,13 +4941,20 @@
 
     race.rivalLine = lerp(race.rivalLine, lineTarget, clamp(dt * (1.1 + mastery * 1.4), 0, 1));
 
-    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2;
+    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2 + (inHairpin ? 0.8 : 0);
     race.rivalLateral = lerp(race.rivalLateral, race.rivalLine, clamp(dt * laneChangeSpeed, 0, 1));
     race.rivalLateral = clamp(race.rivalLateral, -1.6, 1.6);
 
     if (mastery) {
       race.rivalSpeed = Math.min(race.rivalSpeed * (1 + 0.05 * dt), effSpeed * 1.12);
     }
+
+    // Drift pose through hairpins — tail slides toward the outside, nose
+    // rotated into the corner (same visual language as the player's drift).
+    const wantRivalDrift = inHairpin && race.rivalSpeed > 42;
+    race.rivalDriftBlend = clamp((race.rivalDriftBlend || 0) + (wantRivalDrift ? 1 : -1) * dt * 3.4, 0, 1);
+    const rivalDriftHeading = Math.sign(race.rivalSmCurv) * (0.24 + cornering * 0.2) * race.rivalDriftBlend;
+    race.rivalHeading = lerp(race.rivalHeading || 0, rivalDriftHeading, clamp(dt * 6, 0, 1));
 
     race.rivalDistance += race.rivalSpeed * KMH_TO_MPS * dt;
   }
@@ -5850,7 +5884,7 @@
           camera.fx * rivalPosition.tx + camera.fy * rivalPosition.ty
         );
         if (rivalScreen.x > -100 && rivalScreen.x < W + 100 && rivalScreen.y > -110 && rivalScreen.y < H + 110) {
-          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: rival.carId, color: rival.carColor, angle: relativeAngle, isPlayer: false, jump: race.rivalJumpTimer > 0 });
+          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: rival.carId, color: rival.carColor, angle: relativeAngle + (race.rivalHeading || 0) * 0.85, isPlayer: false, jump: race.rivalJumpTimer > 0 });
         }
       }
     }
@@ -7165,7 +7199,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.22 4AGE PITCH";
+  const BUILD_TAG = "v3.4.23 HAIRPIN KINGS";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

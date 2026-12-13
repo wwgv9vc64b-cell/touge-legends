@@ -148,7 +148,7 @@
   // ---------------------------------------------------------
 
   function defaultSettings() {
-    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: true };
+    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: true };
   }
   function speedUnitLabel() {
     return data.settings.units === "mph" ? "MPH" : "KM/H";
@@ -403,6 +403,7 @@
         merged.settings.difficulty = "normal";
       }
       if (!merged.settings.transmission) merged.settings.transmission = "auto";
+      if (!["native", "stretch"].includes(merged.settings.screenFill)) merged.settings.screenFill = "native";
       if (!merged.ownedCars.includes(merged.selectedCar)) {
         merged.selectedCar = merged.ownedCars[0] || "ae86";
       }
@@ -651,18 +652,71 @@
     return !!(document.fullscreenElement || document.webkitFullscreenElement);
   }
 
+  function isStretchMode() {
+    return document.documentElement.classList.contains("touge-stretch");
+  }
+
+  function applyScreenFill() {
+    const root = document.documentElement;
+    root.classList.toggle("touge-stretch", data.settings.screenFill === "stretch");
+    let exitBtn = document.getElementById("touge-exit-stretch");
+    if (!exitBtn) {
+      exitBtn = document.createElement("button");
+      exitBtn.id = "touge-exit-stretch";
+      exitBtn.type = "button";
+      exitBtn.textContent = "\u2715 EXIT STRETCH";
+      exitBtn.addEventListener("click", () => setScreenFill("native"));
+      (document.body || root).appendChild(exitBtn);
+    }
+    if (typeof applyDisplayScale === "function") applyDisplayScale();
+  }
+
+  function setScreenFill(mode) {
+    if (!["native", "stretch"].includes(mode)) mode = "native";
+    data.settings.screenFill = mode;
+    saveGame();
+    const select = $("setting-screenfill");
+    if (select) select.value = mode;
+    applyScreenFill();
+    if (mode === "stretch") showFillToast();
+  }
+
+  function showFillToast() {
+    const old = document.getElementById("touge-fill-toast");
+    if (old) old.remove();
+    const toast = document.createElement("div");
+    toast.id = "touge-fill-toast";
+    toast.innerHTML =
+      '<div class="fill-box-title">\u25A3 SCREEN FILL: STRETCH</div>' +
+      '<div class="fill-box-line">THE GAME NOW FILLS YOUR WINDOW</div>' +
+      '<div class="fill-box-line dim">PRESS ESC OR "\u2715 EXIT STRETCH" TO GO BACK</div>';
+    (document.body || document.documentElement).appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  }
+
   function toggleFullscreen() {
     const doc = document;
     const el = doc.documentElement;
     if (isFullscreen()) {
       (doc.exitFullscreen || doc.webkitExitFullscreen || (() => {})).call(doc);
-    } else {
-      const req = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (req) {
-        const result = req.call(el);
-        if (result && typeof result.catch === "function") result.catch(() => {});
-      }
+      return;
     }
+    if (isStretchMode()) {
+      setScreenFill("native");
+      return;
+    }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    let requested = false;
+    if (req) {
+      const result = req.call(el);
+      requested = true;
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    }
+    setTimeout(() => {
+      if (!isFullscreen()) {
+        if (!requested || !isStretchMode()) setScreenFill("stretch");
+      }
+    }, 600);
   }
 
   function injectFullscreenButton() {
@@ -738,6 +792,31 @@
       html:fullscreen #game > .site-footer, html:-webkit-full-screen #game > .site-footer {
         max-width: none !important; width: 100% !important; background: #05070c !important;
       }
+      html.touge-stretch, html.touge-stretch body {
+        background: #05070c !important; margin: 0 !important; overflow: hidden !important;
+      }
+      html.touge-stretch #game {
+        max-width: none !important; width: 100vw !important; height: 100vh !important;
+        margin: 0 !important; background: #05070c !important;
+      }
+      html.touge-stretch #game > .site-footer { display: none !important; }
+      html.touge-stretch #game > .arcade-header { max-width: none !important; width: 100% !important; }
+      #touge-exit-stretch {
+        display: none; position: fixed; bottom: 14px; right: 16px; z-index: 9998;
+        background: #10151d; color: #fff; border: 1px solid #455168; border-radius: 4px;
+        padding: 10px 16px; font: 11px Orbitron, sans-serif; letter-spacing: 2px; cursor: pointer;
+      }
+      #touge-exit-stretch:hover { border-color: #ff8500; color: #ffb35c; }
+      html.touge-stretch #touge-exit-stretch { display: block; }
+      #touge-fill-toast {
+        position: fixed; left: 50%; top: 36%; transform: translateX(-50%); z-index: 9999;
+        background: #f2f3f5; color: #14171c; border: 3px solid #14171c; border-radius: 6px;
+        box-shadow: 0 12px 44px rgba(0,0,0,.65); padding: 20px 30px; text-align: center;
+        font-family: Orbitron, Arial, sans-serif;
+      }
+      #touge-fill-toast .fill-box-title { font-size: 14px; font-weight: bold; letter-spacing: 3px; margin-bottom: 10px; }
+      #touge-fill-toast .fill-box-line { font-size: 10px; letter-spacing: 2px; margin-top: 4px; }
+      #touge-fill-toast .fill-box-line.dim { color: #5a6067; }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -1527,6 +1606,8 @@
           <select id="setting-graphics"><option value="low">Low (performance mode)</option><option value="high">High (lighting, particles, effects)</option><option value="ultra">ULTRA (max particles + effects)</option></select></div>
         <div class="setting-row"><label>DISPLAY SIZE</label>
           <select id="setting-display"><option value="fit">Fit screen (recommended)</option><option value="p100">100% (960 × 600)</option><option value="p90">90%</option><option value="p75">75%</option><option value="p60">60% (small laptops)</option></select></div>
+        <div class="setting-row"><label>SCREEN FILL</label>
+          <select id="setting-screenfill"><option value="native">NATIVE FULLSCREEN (recommended)</option><option value="stretch">STRETCH TO WINDOW (console style, works anywhere)</option></select></div>
         <div class="setting-row"><label>DIFFICULTY</label>
           <select id="setting-difficulty"><option value="easy">EASY — rivals are slower</option><option value="normal">NORMAL — as designed</option><option value="hard">HARD — rivals push harder</option></select></div>
         <div class="setting-row"><label>TRANSMISSION</label>
@@ -1551,6 +1632,7 @@
     $("setting-minimap").value = data.settings.minimap;
     $("setting-graphics").value = data.settings.graphics;
     $("setting-display").value = data.settings.displaySize || "fit";
+    $("setting-screenfill").value = data.settings.screenFill || "native";
     $("setting-difficulty").value = data.settings.difficulty || "normal";
     $("setting-transmission").value = data.settings.transmission || "auto";
     $("setting-traffic").value = data.settings.traffic ? "on" : "off";
@@ -1569,11 +1651,13 @@
     let scale = presets[mode];
     if (scale == null) {
       const frame = $("game");
-      const chromeH = isFullscreen() ? 120 : 185;
+      const stretch = isStretchMode();
+      const expanded = isFullscreen() || stretch;
+      const chromeH = stretch ? 64 : expanded ? 120 : 185;
       const viewW = Math.max(320, (window.innerWidth || 1280) - 44);
       const viewH = Math.max(240, (window.innerHeight || 720) - chromeH);
       const frameW = frame && frame.clientWidth ? Math.max(320, frame.clientWidth - 60) : viewW;
-      scale = clamp(Math.min(viewW / W, viewH / H, frameW / W), 0.4, isFullscreen() ? 2.4 : 1.14);
+      scale = clamp(Math.min(viewW / W, viewH / H, frameW / W), 0.4, expanded ? 2.4 : 1.14);
     }
     const w = Math.round(W * scale);
     const h = Math.round(H * scale);
@@ -2356,6 +2440,7 @@
         updateMoney();
         applySpeedUnitLabels();
         applyDisplayScale();
+        applyScreenFill();
         syncAudioToggles();
         renderCareer();
         renderGarage();
@@ -2433,6 +2518,9 @@
       data.settings.displaySize = event.target.value;
       saveGame();
       applyDisplayScale();
+      flashSaved();
+    } else if (id === "setting-screenfill") {
+      setScreenFill(event.target.value);
       flashSaved();
     } else if (id === "setting-difficulty") {
       data.settings.difficulty = event.target.value;
@@ -3335,6 +3423,12 @@
       if (tag !== "input" && tag !== "textarea" && tag !== "select") {
         toggleFullscreen();
       }
+      return;
+    }
+
+    if (event.code === "Escape" && isStretchMode() && (!race.active || race.finished)) {
+      event.preventDefault();
+      setScreenFill("native");
       return;
     }
 
@@ -6337,6 +6431,7 @@
 
   applySpeedUnitLabels();
   applyDisplayScale();
+  applyScreenFill();
 
   showScreen("main-menu");
 

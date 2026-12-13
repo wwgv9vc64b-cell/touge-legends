@@ -769,7 +769,7 @@
     const fourage = audio.fourage;
     if (fourage && carHasFourage(data.selectedCar)) {
       const revBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
-      fourage.src.playbackRate.setTargetAtTime(0.55 + revBand * 1.0, t, 0.05);
+      fourage.src.playbackRate.setTargetAtTime(0.5 + revBand * 0.7, t, 0.05);
       const sampleGain = active ? 0.30 + (throttle ? 0.24 : 0) + revBand * 0.14 : 0;
       fourage.gain.gain.setTargetAtTime(sampleGain, t, 0.08);
       engLoad = load * 0.4;
@@ -779,12 +779,12 @@
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
     const turbo = audio.turbo;
     if (turbo) {
-      const spoolBand = clamp((rpm - 1700) / (8300 - 1700), 0, 1);
+      const spoolBand = clamp((rpm - 1200) / (8300 - 1200), 0, 1);
       const onThrottle = active && (race.keys.KeyW || race.keys.ArrowUp);
       const spool = onThrottle && carHasTurbo(data.selectedCar)
-        ? Math.pow(spoolBand, 1.1) * 0.6
+        ? Math.pow(spoolBand, 0.9) * 1.0
         : 0;
-      turbo.gain.gain.setTargetAtTime(spool, t, 0.08);
+      turbo.gain.gain.setTargetAtTime(spool, t, 0.06);
       turbo.src.playbackRate.setTargetAtTime(0.85 + spoolBand * 0.5, t, 0.1);
     }
   }
@@ -7165,7 +7165,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.20 4AGE LEVIN";
+  const BUILD_TAG = "v3.4.21 SPOOL UP";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

@@ -772,22 +772,6 @@
     }, 600);
   }
 
-  function injectFullscreenButton() {
-    const profile = document.querySelector(".profile");
-    const header = document.querySelector(".arcade-header");
-    if (!header || document.getElementById("fullscreen-btn")) return;
-    const btn = document.createElement("button");
-    btn.id = "fullscreen-btn";
-    btn.textContent = "\u26F6 FULLSCREEN";
-    btn.title = "Toggle fullscreen (press F anytime)";
-    btn.addEventListener("click", toggleFullscreen);
-    if (profile && profile.parentNode) {
-      profile.parentNode.insertBefore(btn, profile.nextSibling);
-    } else {
-      header.appendChild(btn);
-    }
-  }
-
   ["fullscreenchange", "webkitfullscreenchange"].forEach(name => {
     document.addEventListener(name, () => {
       const btn = document.getElementById("fullscreen-btn");
@@ -1549,6 +1533,7 @@
       .car-option .garage-car-info strong { display:block; font-size:13px; }
       .car-option .garage-car-info span { display:block; font-size:11px; opacity:.85; }
       .car-option.selected { border-color:#ff8500 !important; }
+      .car-option.browsing { border-color:#4a90d9 !important; background:#1b2534 !important; }
       .car-buy-btn { margin-top:8px; padding:10px 26px; border:1px solid #ffb13b; background:var(--orange); color:#1a1206; font:12px Orbitron; font-weight:800; letter-spacing:2px; cursor:pointer; transition:transform .08s ease, filter .12s ease; box-shadow:0 4px 14px rgba(255,133,0,.35); }
       .car-buy-btn:hover { filter:brightness(1.12); }
       .car-buy-btn:active { transform:scale(.94); filter:brightness(.9); }
@@ -2439,9 +2424,7 @@
   let browseCarId = null;
 
   function browsingCar() {
-    if (browseCarId && CARS[browseCarId] && !ownsCar(browseCarId) && carUnlockedForPurchase(CARS[browseCarId])) {
-      return CARS[browseCarId];
-    }
+    if (browseCarId && CARS[browseCarId] && !ownsCar(browseCarId)) return CARS[browseCarId];
     return currentCar();
   }
 
@@ -2455,7 +2438,7 @@
         const selected = data.selectedCar === car.id;
         const purchasable = carUnlockedForPurchase(car);
         const card = document.createElement("div");
-        card.className = "car-option" + (selected ? " selected" : "");
+        card.className = "car-option" + (selected ? " selected" : "") + (browseCarId === car.id && !selected ? " browsing" : "");
         const art = document.createElement("img");
         art.className = "garage-car-art";
         setCarPortrait(art, car.model, getCarColor(car));
@@ -2516,12 +2499,6 @@
             renderGarage();
             return;
           }
-          if (!carUnlockedForPurchase(car)) {
-            const rivalName = RIVALS[car.unlockRival]?.name || "its rival";
-            const repNote = car.repRequired > 0 ? ` and reach ${repText(car.repRequired)}` : "";
-            alert("Locked! Defeat " + rivalName + repNote + " to buy this car.");
-            return;
-          }
           browseCarId = car.id;
           renderGarage();
         });
@@ -2570,7 +2547,7 @@
     if ($("detail-desc")) $("detail-desc").textContent = shownCar.description;
     if ($("car-price")) {
       const priceEl = $("car-price");
-      priceEl.textContent = ownsCar(shownCar.id) ? "OWNED" : moneyText(dealerPrice(shownCar));
+      priceEl.textContent = ownsCar(shownCar.id) ? "OWNED" : (carUnlockedForPurchase(shownCar) ? moneyText(dealerPrice(shownCar)) : moneyText(dealerPrice(shownCar)) + " — LOCKED");
       let buyBtn = $("car-buy-btn");
       if (!buyBtn) {
         buyBtn = document.createElement("button");
@@ -6842,7 +6819,6 @@
 
   safeStep("menu styles", ensureMenuStyles);
   safeStep("v3.3 styles", ensureV33Styles);
-  safeStep("fullscreen button", injectFullscreenButton);
   safeStep("settings screen", ensureSettingsScreen);
   safeStep("two player screen", ensureTwoPlayerScreen);
   safeStep("trophy screen", ensureTrophyScreen);
@@ -6874,7 +6850,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.0 DEALERSHIP";
+  const BUILD_TAG = "v3.4.1 OPEN SHOWROOM";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

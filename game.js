@@ -215,7 +215,7 @@
 
   const CARS = {
     ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, description: "Lightweight rear-wheel-drive mountain racer." },
-    ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, description: "Slow but honest. Some legends start here." },
+    ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, fourage: true, description: "Slow but honest. Some legends start here." },
     eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 24000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
     rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 28000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 12000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
     sw20: { id: "sw20", name: "Toyota MR2 GT-S SW20", shortName: "MR2 SW20", price: 30000, speed: 178, acceleration: 84, handling: 85, drift: 78, color: "#c23b2e", model: "sw20", unlockRival: "kai", repRequired: 10000, stockTurbo: true, description: "Mid-engine weapon. Best with air under it." },
@@ -557,6 +557,7 @@
       audio.tire = { gain: tGain, filter: tFilter };
       audio.noiseBuf = noiseBuf;
       loadTurboLoop();
+      loadFourageLoop();
       return true;
     } catch (error) {
       return false;
@@ -599,6 +600,39 @@
       });
   }
 
+  // 4A-GE ENGINE SAMPLE — looping recording (music/4age.mp3) layered
+  // over the synth engine for the Corolla Levins (car flag `fourage`).
+  // Pitch follows RPM so the vvt-i scream climbs with the revs.
+  const FOURAGE_FILE = "4age.mp3";
+
+  function loadFourageLoop() {
+    if (!audio.ctx || audio.fourage || audio.fourageLoading) return;
+    audio.fourageLoading = true;
+    const ctx = audio.ctx;
+    const tryFetch = url => fetch(url).then(res => {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.arrayBuffer();
+    });
+    tryFetch("music/" + FOURAGE_FILE)
+      .catch(() => tryFetch(BGM_BASE + FOURAGE_FILE))
+      .then(buf => ctx.decodeAudioData(buf))
+      .then(decoded => {
+        if (!audio.ctx) return;
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.loop = true;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        src.connect(gain);
+        gain.connect(audio.master);
+        src.start();
+        audio.fourage = { gain, src };
+      })
+      .catch(() => {
+        audio.fourageLoading = false;
+      });
+  }
+
   function ensureAudioStarted() {
     if (!audioReady()) return;
     if (audio.ctx.state === "suspended") {
@@ -617,6 +651,7 @@
       audio.engine.gain.gain.value = 0;
       audio.tire.gain.gain.value = 0;
       if (audio.turbo) audio.turbo.gain.gain.value = 0;
+      if (audio.fourage) audio.fourage.gain.gain.value = 0;
     }
     updateRadio();
   }
@@ -730,17 +765,26 @@
     eng.filter.frequency.setTargetAtTime(480 + (rpm / 8300) * 2600, t, 0.05);
     const throttle = active && (race.keys.KeyW || race.keys.ArrowUp || race.keys.ArrowDown || race.keys.KeyS);
     const load = active ? (race.speed > 2 ? 0.30 : 0.20) + (throttle ? 0.13 : 0) : 0;
-    eng.gain.gain.setTargetAtTime(load, t, 0.09);
+    let engLoad = load;
+    const fourage = audio.fourage;
+    if (fourage && carHasFourage(data.selectedCar)) {
+      const revBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
+      fourage.src.playbackRate.setTargetAtTime(0.55 + revBand * 1.0, t, 0.05);
+      const sampleGain = active ? 0.30 + (throttle ? 0.24 : 0) + revBand * 0.14 : 0;
+      fourage.gain.gain.setTargetAtTime(sampleGain, t, 0.08);
+      engLoad = load * 0.4;
+    }
+    eng.gain.gain.setTargetAtTime(engLoad, t, 0.09);
     const screech = active && race.drifting && race.speed > 30 ? 0.15 : 0;
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
     const turbo = audio.turbo;
     if (turbo) {
-      const spoolBand = clamp((rpm - 2400) / (8300 - 2400), 0, 1);
+      const spoolBand = clamp((rpm - 1700) / (8300 - 1700), 0, 1);
       const onThrottle = active && (race.keys.KeyW || race.keys.ArrowUp);
       const spool = onThrottle && carHasTurbo(data.selectedCar)
-        ? Math.pow(spoolBand, 1.25) * 0.26
+        ? Math.pow(spoolBand, 1.1) * 0.6
         : 0;
-      turbo.gain.gain.setTargetAtTime(spool, t, 0.12);
+      turbo.gain.gain.setTargetAtTime(spool, t, 0.08);
       turbo.src.playbackRate.setTargetAtTime(0.85 + spoolBand * 0.5, t, 0.1);
     }
   }
@@ -1069,6 +1113,10 @@
 
   function carTurboBlocked(carId) {
     return !!(CARS[carId] && CARS[carId].noTurbo);
+  }
+
+  function carHasFourage(carId) {
+    return !!(CARS[carId] && CARS[carId].fourage);
   }
 
   function carHasTurbo(carId) {
@@ -7117,7 +7165,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.19 FD TOP SPRITE";
+  const BUILD_TAG = "v3.4.20 4AGE LEVIN";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

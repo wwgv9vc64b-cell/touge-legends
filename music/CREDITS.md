@@ -19,3 +19,4 @@ Credit: kirbyrocket on Newgrounds.
 | File | Sound | Artist | Source | License |
 |------|-------|--------|--------|---------|
 | turbo-spool.mp3 | Car Turbo Loop | audley_fergine | [Pixabay Sound Effects](https://pixabay.com/sound-effects/) | Pixabay Content License |
+| 4age.mp3 | 4A-GE engine loop | owner-provided recording (original source TBD — tell the maintainer if you know it) | — | Used with permission |

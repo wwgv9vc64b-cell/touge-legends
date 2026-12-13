@@ -724,6 +724,20 @@
       #touge-story .story-speaker { color: #ff8500; font: 11px Orbitron, sans-serif; letter-spacing: 3px; display: block; margin-bottom: 8px; }
       #touge-story .story-text { color: #f4f5f7; font: 19px Rajdhani, sans-serif; line-height: 1.5; }
       #touge-story .story-skip { position: absolute; bottom: 26px; color: #687487; font: 9px Orbitron, sans-serif; letter-spacing: 2px; }
+      :fullscreen, :-webkit-full-screen { background: #05070c !important; }
+      html:fullscreen, html:-webkit-full-screen { background: #05070c !important; }
+      html:fullscreen body, html:-webkit-full-screen body { background: #05070c !important; margin: 0 !important; }
+      html:fullscreen #game, html:-webkit-full-screen #game {
+        max-width: none !important; width: 100% !important; margin: 0 !important;
+        background: #05070c !important;
+      }
+      html:fullscreen #game > .arcade-header, html:-webkit-full-screen #game > .arcade-header {
+        max-width: none !important; width: 100% !important;
+      }
+      html:fullscreen .game-container, html:-webkit-full-screen .game-container { margin: 0 auto !important; }
+      html:fullscreen #game > .site-footer, html:-webkit-full-screen #game > .site-footer {
+        max-width: none !important; width: 100% !important; background: #05070c !important;
+      }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -1559,7 +1573,7 @@
       const viewW = Math.max(320, (window.innerWidth || 1280) - 44);
       const viewH = Math.max(240, (window.innerHeight || 720) - chromeH);
       const frameW = frame && frame.clientWidth ? Math.max(320, frame.clientWidth - 60) : viewW;
-      scale = clamp(Math.min(viewW / W, viewH / H, frameW / W), 0.4, 1.14);
+      scale = clamp(Math.min(viewW / W, viewH / H, frameW / W), 0.4, isFullscreen() ? 2.4 : 1.14);
     }
     const w = Math.round(W * scale);
     const h = Math.round(H * scale);

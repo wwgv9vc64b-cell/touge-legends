@@ -2976,7 +2976,7 @@
           <button id="pause-resume-button" type="button" style="display:block;width:100%;padding:13px 10px;margin:9px 0;border:0;border-radius:4px;background:#ff8500;color:#111;font-family:Orbitron,Arial,sans-serif;font-weight:bold;font-size:13px;letter-spacing:1px;cursor:pointer;">CONTINUE RACE</button>
           <button id="pause-restart-button" type="button" style="display:block;width:100%;padding:13px 10px;margin:9px 0;border:1px solid #ffb45e;border-radius:4px;background:#4a3520;color:#ffd9a8;font-family:Orbitron,Arial,sans-serif;font-weight:bold;font-size:12px;letter-spacing:1px;cursor:pointer;">RESTART RACE</button>
           <button id="pause-menu-button" type="button" style="display:block;width:100%;padding:13px 10px;margin:9px 0;border:1px solid #929ba6;border-radius:4px;background:#303b49;color:white;font-family:Orbitron,Arial,sans-serif;font-weight:bold;font-size:12px;letter-spacing:1px;cursor:pointer;">RETURN TO MENU</button>
-          <div style="color:#929ba6;font-family:Rajdhani,Arial,sans-serif;font-size:12px;margin-top:15px;">PRESS ESC TO RESUME</div>
+          <div style="color:#929ba6;font-family:Rajdhani,Arial,sans-serif;font-size:12px;margin-top:15px;">PRESS M TO RESUME</div>
         </div>
       </div>`;
   }
@@ -3798,15 +3798,13 @@
       return;
     }
 
-    if (event.code === "Escape") {
+    if (event.code === "KeyM" && race.active && !race.finished && !event.repeat) {
       event.preventDefault();
-      if (!event.repeat && race.active && !race.finished) {
-        if (!race.paused) {
-          openPauseMenu();
-        } else {
-          if (race.resumeCountdown !== null) openPauseMenu();
-          else resumeRace();
-        }
+      if (!race.paused) {
+        openPauseMenu();
+      } else {
+        if (race.resumeCountdown !== null) openPauseMenu();
+        else resumeRace();
       }
       return;
     }
@@ -5242,6 +5240,7 @@
     if (carTopImgCache.has(model)) return carTopImgCache.get(model);
     carTopImgCache.set(model, null);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     let idx = 0;
     img.onload = () => {
       carTopImgCache.set(model, img);
@@ -6947,7 +6946,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.5 TOP-DOWN ART";
+  const BUILD_TAG = "v3.4.6 RACE MENU";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

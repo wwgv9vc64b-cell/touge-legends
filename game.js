@@ -769,7 +769,7 @@
     const fourage = audio.fourage;
     if (fourage && carHasFourage(data.selectedCar)) {
       const revBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
-      fourage.src.playbackRate.setTargetAtTime(0.5 + revBand * 0.7, t, 0.05);
+      fourage.src.playbackRate.setTargetAtTime(0.5 + revBand * 0.52, t, 0.05);
       const sampleGain = active ? 0.30 + (throttle ? 0.24 : 0) + revBand * 0.14 : 0;
       fourage.gain.gain.setTargetAtTime(sampleGain, t, 0.08);
       engLoad = load * 0.4;
@@ -7165,7 +7165,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.21 SPOOL UP";
+  const BUILD_TAG = "v3.4.22 4AGE PITCH";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

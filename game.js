@@ -265,7 +265,7 @@
 
     wataru: { id: "wataru", name: "WATARU AKIYAMA", car: "LEVIN AE86 TURBO", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 3, aggression: 79, cornering: 78, speed: 168, reward: 5500, course: "shomaru", style: {}, description: "A technical driver with a turbocharged Levin.", dialogue: { start: "My Eight-Six has a turbo now. Big difference!", taunt: ["Feel that? That's turbo torque!", "This is MY mountain today!"], pressed: ["No way... a stock Eight-Six is faster?!", "You're kidding me..."], overtake: "Turbo power!", overtaken: "Tch... got me.", win: "That's what a turbo does!", lose: "Alright, alright... you just had the better line." } },
 
-    takeshi: { id: "takeshi", name: "TAKESHI NAKAZATO", car: "R32 GT-R", carId: "r32", carColor: "#304d85", difficulty: 4, aggression: 89, cornering: 79, speed: 188, reward: 7500, course: "shomaru", style: {}, description: "The Night Kids' leader. Brutal straight-line speed, heavy front end.", dialogue: { start: "Nothing on this mountain out-muscles my GT-R.", taunt: ["You can't match this straight-line speed!", "Give up, you're outclassed!"], pressed: ["How?! My power should be enough!", "He's pulling away from a GT-R?!"], overtake: "Too slow!", overtaken: "No... not my R32...!", win: "Power wins. Every time.", lose: "Power isn't everything... I finally see it." } },
+    takeshi: { id: "takeshi", name: "TAKESHI NAKAZATO", car: "R32 GT-R", carId: "r32", carColor: "#304d85", difficulty: 4, aggression: 89, cornering: 79, speed: 188, reward: 7500, course: "myogi", style: {}, description: "The Night Kids' leader. Brutal straight-line speed, heavy front end.", dialogue: { start: "Nothing on this mountain out-muscles my GT-R.", taunt: ["You can't match this straight-line speed!", "Give up, you're outclassed!"], pressed: ["How?! My power should be enough!", "He's pulling away from a GT-R?!"], overtake: "Too slow!", overtaken: "No... not my R32...!", win: "Power wins. Every time.", lose: "Power isn't everything... I finally see it." } },
 
     mako: { id: "mako", name: "MAKO SATO", car: "SIL80", carId: "sil80", carColor: "#526eaa", difficulty: 4, aggression: 82, cornering: 91, speed: 184, reward: 8000, course: "shomaru", style: { lateBrake: true }, description: "A smooth and experienced mountain-pass driver.", dialogue: { start: "Usui style, Shomaru edition. Let's go!", taunt: ["My grip is smoother than yours!", "You can't touch this rhythm!"], pressed: ["He's fast... really fast!", "Sayuki would scream at me right now..."], overtake: "Smooth and clean!", overtaken: "Wow... that was a great pass.", win: "That's Usui for you!", lose: "Amazing... teach me that line sometime!" } },
 
@@ -614,11 +614,6 @@
 
   let radioEl = null;
 
-  function radioShouldPlay() {
-    return currentScreen === "race-screen" && !!data.settings.music &&
-      race.active && !race.paused && !race.finished && race.countdown <= 0;
-  }
-
   function radioVolume() {
     let vol = 0.45;
     if (race.mode === "endless" || !race.distance) return vol;
@@ -629,14 +624,20 @@
   }
 
   function updateRadio() {
-    if (!radioShouldPlay()) {
+    const onRace = currentScreen === "race-screen" && !!data.settings.music && race.active;
+    if (!onRace) {
       if (radioEl) {
         radioEl.pause();
         radioEl = null;
       }
       return;
     }
+    if (race.paused || race.finished || race.countdown > 0 || race.radioDone) {
+      if (radioEl && !radioEl.paused) radioEl.pause();
+      return;
+    }
     if (!radioEl) {
+      if (race.radioPicked) return;
       const entries = getPlaylistEntries();
       if (!entries.length) {
         return;
@@ -650,23 +651,33 @@
         radioEl = null;
         return;
       }
+      race.radioPicked = true;
       radioEl.addEventListener("error", () => {
         if (radioEl && radioEl._entry && radioEl._entry.builtin && !radioEl._fallbackTried) {
           radioEl._fallbackTried = true;
           radioEl.src = BGM_BASE + radioEl._entry.file;
           const p = radioEl.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
-        } else if (radioEl) {
-          radioEl.pause();
-          radioEl = null;
+        } else {
+          race.radioDone = true;
+          if (radioEl) {
+            radioEl.pause();
+            radioEl = null;
+          }
         }
+      });
+      radioEl.addEventListener("ended", () => {
+        race.radioDone = true;
+        radioEl = null;
       });
     }
     try {
       radioEl.volume = radioVolume();
     } catch (error) {}
-    const p = radioEl.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+    if (radioEl.paused) {
+      const p = radioEl.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
   }
 
   function updateEngineAudio() {
@@ -3356,6 +3367,8 @@
     race.slipAngle = 0;
     race.driftBlend = 0;
     race.smCurv = 0;
+    race.radioPicked = false;
+    race.radioDone = false;
     race.lateral = -0.9;
     race.rivalDistance = 0;
     race.rivalSpeed = 0;
@@ -3468,6 +3481,8 @@
     race.slipAngle = 0;
     race.driftBlend = 0;
     race.smCurv = 0;
+    race.radioPicked = false;
+    race.radioDone = false;
     race.lateral = -0.9;
     race.p2 = { distance: 0, speed: 0, lateral: 0.9, headingOffset: 0, steering: 0 };
     race.ghost = null;
@@ -3526,6 +3541,8 @@
     race.slipAngle = 0;
     race.driftBlend = 0;
     race.smCurv = 0;
+    race.radioPicked = false;
+    race.radioDone = false;
     race.lateral = -0.9;
     race.ghost = null;
     race.ghostSamples = [];
@@ -3563,6 +3580,13 @@
       if (tag !== "input" && tag !== "textarea" && tag !== "select") {
         toggleFullscreen();
       }
+      return;
+    }
+
+    if (event.code === "Tab" && (isStretchMode() || isFullscreen())) {
+      event.preventDefault();
+      if (isStretchMode()) setScreenFill("native");
+      if (isFullscreen()) toggleFullscreen();
       return;
     }
 
@@ -4375,27 +4399,29 @@
     const difficulty = rival.difficulty;
 
     const gap = race.distance - race.rivalDistance;
-    const aiGrip = (0.82 + cornering * 0.52) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
+    const aiGrip = (1.0 + cornering * 0.62) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
 
-    let worstCurve = Math.abs(getTrackCurvature(race.rivalDistance));
-    for (let d = race.rivalDistance + 8; d <= race.rivalDistance + 110; d += 12) {
-      const aheadCurve = Math.abs(getTrackCurvature(d));
-      if (aheadCurve > worstCurve) worstCurve = aheadCurve;
+    // Corner-speed model: for each point ahead, compute the corner speed
+    // physics allows there, then back-calculate the speed the rival can
+    // carry NOW and still brake down to it in time. Rivals with high
+    // cornering carry more speed; late brakers dive in deeper.
+    const brakeDecel = style.lateBrake ? 5.8 : 7.6;
+    let cornerAllowed = effSpeed;
+    for (let d = 4; d <= 90; d += 6) {
+      const k = Math.abs(getTrackCurvature(race.rivalDistance + d));
+      if (k <= 0.002) continue;
+      let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28);
+      if (style.lateBrake) cs *= 1.06;
+      if (style.snowAce && currentSeason() === "winter") cs *= 1.08;
+      cs *= diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.03 : 1;
+      const vNow = Math.sqrt(Math.pow(cs * KMH_TO_MPS, 2) + 2 * brakeDecel * d) * 3.6;
+      cornerAllowed = Math.min(cornerAllowed, vNow);
     }
-    const safeCurve = Math.max(worstCurve, 0.004);
-    const cornerSpeedMps = Math.sqrt((9.81 * aiGrip) / safeCurve);
-    let cornerSpeed = cornerSpeedMps * 3.6;
-
-    // Personality: late brakers (Mako & Sayuki, Bunta) carry
-    // more speed into corners; snow ace owns the winter.
-    if (style.lateBrake) cornerSpeed *= 1.06;
-    if (style.snowAce && currentSeason() === "winter") cornerSpeed *= 1.08;
-    cornerSpeed *= diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.03 : 1;
 
     const paceJitter = style.perfect ? 0.3 : 1;
     const paceVariation = Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
 
-    let targetSpeed = Math.min(effSpeed, cornerSpeed * (0.91 + cornering * 0.22));
+    let targetSpeed = cornerAllowed;
     targetSpeed += paceVariation;
 
     if (gap > 20) {
@@ -6648,7 +6674,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.3.5 SMOOTH ICE";
+  const BUILD_TAG = "v3.3.6 AI BRAINS";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

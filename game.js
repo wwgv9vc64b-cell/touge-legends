@@ -1689,6 +1689,7 @@
       finishEndless();
       return;
     }
+    if (data.testDriveReturn) endTestDrive();
     if (race.animationFrame) {
       cancelAnimationFrame(race.animationFrame);
       race.animationFrame = null;
@@ -6950,7 +6951,7 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.13 PHOTO FIX";
+  const BUILD_TAG = "v3.4.14 AUDIT";
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

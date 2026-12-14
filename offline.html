@@ -6495,7 +6495,7 @@ border-radius: 0;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(r2 * Math.PI * 2);
-      const d = size * 2.5;
+      const d = size * 2.2;
       ctx.drawImage(sprite, -d / 2, -d / 2, d, d);
       ctx.restore();
       return;
@@ -6584,6 +6584,19 @@ border-radius: 0;
       return;
     }
     const season = currentSeason();
+    if (kind !== "rock") {
+      const spriteName = season === "spring" && hash01(seed * 2.1) > 0.45 ? "sakura_bush" : "bush";
+      const sprite = getEnvTreeImage(spriteName);
+      if (sprite && sprite.width) {
+        ctx.fillStyle = "rgba(0,0,0,.2)";
+        ctx.beginPath();
+        ctx.ellipse(x + size * 0.25, y + size * 0.3, size, size * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const d2 = size * 2.6;
+        ctx.drawImage(sprite, x - d2 / 2, y - d2 / 2, d2, d2);
+        return;
+      }
+    }
     const cols = season === "spring" ? ["#4f9a55", "#63ab5e"]
       : season === "fall" ? ["#a3541a", "#c9772a"]
       : season === "winter" ? ["#3a5a4a", "#dfe8ee"]

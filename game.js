@@ -5270,6 +5270,66 @@
     fillRoadBand(dirtLeft, dirtRight, isSnow ? "#e6eaee" : "#202522");
     fillRoadBand(left, right, isSnow ? "#c3c9d1" : course.road);
 
+    if (isSnow) {
+      const bankIn = [];
+      const bankOut = [];
+      for (let d = start; d <= end; d += step) {
+        const point = sampleTrack(d);
+        const normal = trackRight(point);
+        bankIn.push(worldToScreen(point.x + normal.x * (ROAD_HALF_WIDTH + 0.1), point.y + normal.y * (ROAD_HALF_WIDTH + 0.1), camera));
+        bankOut.push(worldToScreen(point.x + normal.x * (ROAD_HALF_WIDTH + 2.3), point.y + normal.y * (ROAD_HALF_WIDTH + 2.3), camera));
+      }
+      fillRoadBand(bankIn, bankOut, "rgba(244,248,251,.9)");
+      const bankIn2 = [];
+      const bankOut2 = [];
+      for (let d = start; d <= end; d += step) {
+        const point = sampleTrack(d);
+        const normal = trackRight(point);
+        bankIn2.push(worldToScreen(point.x - normal.x * (ROAD_HALF_WIDTH + 0.1), point.y - normal.y * (ROAD_HALF_WIDTH + 0.1), camera));
+        bankOut2.push(worldToScreen(point.x - normal.x * (ROAD_HALF_WIDTH + 2.3), point.y - normal.y * (ROAD_HALF_WIDTH + 2.3), camera));
+      }
+      fillRoadBand(bankIn2, bankOut2, "rgba(244,248,251,.9)");
+    }
+
+    ctx.strokeStyle = "rgba(0,0,0,.09)";
+    ctx.lineWidth = 7;
+    for (const wearSide of [-1.15, 1.15]) {
+      ctx.beginPath();
+      let started = false;
+      for (let d = start; d <= end; d += step * 2) {
+        const point = sampleTrack(d);
+        const normal = trackRight(point);
+        const p = worldToScreen(point.x + normal.x * wearSide, point.y + normal.y * wearSide, camera);
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    if (!isSnow) {
+      ctx.strokeStyle = "rgba(0,0,0,.11)";
+      ctx.lineWidth = 1.2;
+      for (let d = Math.ceil(start / 6) * 6; d <= end; d += 6) {
+        const seedC = Math.floor(d / 6);
+        if (hash01(seedC * 3.3) < 0.55) continue;
+        const point = sampleTrack(d);
+        const normal = trackRight(point);
+        const lat1 = (hash01(seedC * 5.1) - 0.5) * ROAD_HALF_WIDTH * 1.6;
+        const p1 = worldToScreen(point.x + normal.x * lat1, point.y + normal.y * lat1, camera);
+        const ang = hash01(seedC * 7.7) * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p1.x + Math.cos(ang) * 14, p1.y + Math.sin(ang) * 14);
+        ctx.stroke();
+        if (hash01(seedC * 9.2) > 0.72) {
+          ctx.fillStyle = "rgba(0,0,0,.07)";
+          ctx.beginPath();
+          ctx.ellipse(p1.x + 10, p1.y + 6, 9, 5, ang, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
     // Ground scatter: fall leaves (more), spring blossoms (light).
     const groundColors = isFall
       ? ["#b06a24", "#8f5a1e", "#c98a2e"]
@@ -5537,26 +5597,208 @@
     }
   }
 
-  function drawTree(x, y, size) {
-    ctx.fillStyle = "#39291c";
-    ctx.fillRect(x - 3, y - 1, 6, size + 9);
+  // ---------------------------------------------------------
+  // ENVIRONMENT ASSETS (trees drop in from img/env/trees/*.png,
+  // procedural canvas trees are the fallback)
+  // ---------------------------------------------------------
 
-    const isSnow = race.weather === "snow" || currentSeason() === "winter";
+  const ENV_TREE_BASES = ["img/env/trees/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@main/img/env/trees/"];
+  const envTreeImgCache = new Map();
 
-    ctx.fillStyle = isSnow ? "#9fb4bd" : "#0c2b1c";
+  function getEnvTreeImage(name) {
+    if (envTreeImgCache.has(name)) return envTreeImgCache.get(name);
+    envTreeImgCache.set(name, null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    let idx = 0;
+    img.onload = () => envTreeImgCache.set(name, img);
+    img.onerror = () => {
+      idx++;
+      if (idx < ENV_TREE_BASES.length) { img.src = ENV_TREE_BASES[idx] + name + ".png"; return; }
+      envTreeImgCache.set(name, null);
+    };
+    img.src = ENV_TREE_BASES[0] + name + ".png";
+    return null;
+  }
+
+  function hash01(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  const SEASON_FOLIAGE = {
+    spring: { shades: ["#3f8a4a", "#4f9a55", "#63ab5e"], bloom: ["#f0aec3", "#f6c3d3", "#fad7e2"] },
+    summer: { shades: ["#173724", "#1f4a2d", "#2f6a3c"] },
+    fall:   { shades: ["#8a4416", "#a3541a", "#c9772a"] },
+    winter: { shades: ["#1d3a2c", "#274836", "#33584a"] }
+  };
+
+  function drawTree(x, y, size, seed) {
+    const s = seed === undefined ? x * 0.37 + y * 0.11 : seed;
+    const season = currentSeason();
+    const kind = hash01(s * 3.7) < 0.5 ? "leaf" : "pine";
+    const pal = season === "fall" && kind === "pine" ? SEASON_FOLIAGE.summer : (SEASON_FOLIAGE[season] || SEASON_FOLIAGE.summer);
+    const isSnow = season === "winter";
+    const r2 = hash01(s * 5.3);
+    const r3 = hash01(s * 7.9);
+
+    const night = race.timeOfDay === "night";
+    ctx.fillStyle = `rgba(6,10,8,${night ? 0.20 : 0.30})`;
     ctx.beginPath();
-    ctx.arc(x + size * 0.18, y - 2, size * 0.9, 0, Math.PI * 2);
+    ctx.ellipse(x + size * 0.30, y + size * 0.36, size * 0.92, size * 0.74, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = isSnow ? "#bdcbd2" : "#103522";
-    ctx.beginPath();
-    ctx.arc(x - size * 0.15, y - 6, size * 0.75, 0, Math.PI * 2);
-    ctx.fill();
+    const spriteName = isSnow ? "pine_snow"
+      : season === "spring" && kind === "leaf" ? "sakura"
+      : season === "fall" && kind === "leaf" ? "maple"
+      : kind === "leaf" ? "broadleaf" : "cedar";
+    const sprite = getEnvTreeImage(spriteName);
+    if (sprite && sprite.width) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(r2 * Math.PI * 2);
+      const d = size * 2.5;
+      ctx.drawImage(sprite, -d / 2, -d / 2, d, d);
+      ctx.restore();
+      return;
+    }
 
-    ctx.fillStyle = "rgba(255,255,255,.07)";
+    if (kind === "leaf") {
+      const bloom = season === "spring";
+      const base = bloom ? pal.bloom[0] : pal.shades[0];
+      const mid = bloom ? pal.bloom[1] : pal.shades[1];
+      const hi = bloom ? pal.bloom[2] : pal.shades[2];
+      ctx.fillStyle = base;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mid;
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + r2 * 6;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * size * 0.45, y + Math.sin(a) * size * 0.45, size * (0.38 + hash01(s * 11.3 + i) * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = hi;
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + r3 * 6;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * size * 0.34 - size * 0.12, y + Math.sin(a) * size * 0.34 - size * 0.16, size * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#3a2a1a";
+      ctx.beginPath();
+      ctx.arc(x + size * 0.08, y + size * 0.12, size * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      for (let ring = 0; ring < 3; ring++) {
+        const rr = size * (0.95 - ring * 0.26);
+        ctx.fillStyle = pal.shades[ring];
+        const n = 7 + ring * 2;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + r2 * 6 + ring * 0.4;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * rr * 0.72, y + Math.sin(a) * rr * 0.72, rr * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, rr * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (isSnow) {
+      ctx.fillStyle = "rgba(240,246,250,.8)";
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + r3 * 6;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * size * 0.5 - size * 0.15, y + Math.sin(a) * size * 0.5 - size * 0.2, size * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(x - size * 0.1, y - size * 0.14, size * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawProp(x, y, size, kind, seed) {
+    if (kind === "rock") {
+      ctx.fillStyle = "rgba(0,0,0,.22)";
+      ctx.beginPath();
+      ctx.ellipse(x + size * 0.3, y + size * 0.3, size, size * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = ["#6b6f72", "#7d8286", "#585c60"][Math.floor(hash01(seed * 6.1) * 3)];
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        const rr = size * (0.7 + hash01(seed * 8.3 + i) * 0.5);
+        const px = x + Math.cos(a) * rr;
+        const py = y + Math.sin(a) * rr * 0.85;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      ctx.beginPath();
+      ctx.ellipse(x - size * 0.2, y - size * 0.25, size * 0.4, size * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const season = currentSeason();
+    const cols = season === "spring" ? ["#4f9a55", "#63ab5e"]
+      : season === "fall" ? ["#a3541a", "#c9772a"]
+      : season === "winter" ? ["#3a5a4a", "#dfe8ee"]
+      : ["#1f4a2d", "#2f6a3c"];
+    ctx.fillStyle = "rgba(0,0,0,.2)";
     ctx.beginPath();
-    ctx.arc(x - size * 0.45, y - 11, size * 0.42, 0, Math.PI * 2);
+    ctx.ellipse(x + size * 0.25, y + size * 0.3, size, size * 0.6, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = cols[0];
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = cols[1];
+    ctx.beginPath();
+    ctx.arc(x - size * 0.3, y - size * 0.25, size * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawReflector(x, y, side) {
+    const night = race.timeOfDay === "night" && gfxLevel() >= 1;
+    ctx.fillStyle = night ? "rgba(255,150,40,.9)" : "#e8e4d8";
+    ctx.beginPath();
+    ctx.arc(x - side * 3, y + 3, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    if (night) {
+      const g = ctx.createRadialGradient(x - side * 3, y + 3, 0, x - side * 3, y + 3, 9);
+      g.addColorStop(0, "rgba(255,160,50,.35)");
+      g.addColorStop(1, "rgba(255,160,50,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x - side * 3, y + 3, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawChevron(x, y, ang) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillRect(-5, -3, 13, 11);
+    ctx.fillStyle = "#e8c832";
+    ctx.fillRect(-6, -5, 13, 11);
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = 1.6;
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      ctx.moveTo(-3 + k * 5, -2.5);
+      ctx.lineTo(1 + k * 5, 0.5);
+      ctx.lineTo(-3 + k * 5, 3.5);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawBuilding(x, y, scale, variant) {
@@ -5646,23 +5888,65 @@
         ctx.moveTo(p1.x, p1.y - 1);
         ctx.lineTo(p2.x, p2.y - 1);
         ctx.stroke();
+
+        if (Math.floor(d / 8) % 4 === 0) drawReflector(p1.x, p1.y, side);
       }
     }
 
-    const firstTree = Math.floor(start / 13) * 13;
-    for (let d = firstTree; d <= end; d += 13) {
+    if (highGraphics) {
+      for (let d = Math.floor(start / 12) * 12; d <= end; d += 12) {
+        const k = getTrackCurvature(d);
+        if (Math.abs(k) < 0.045) continue;
+        const point = sampleTrack(d);
+        const normal = trackRight(point);
+        const side = -Math.sign(k);
+        const lat = ROAD_HALF_WIDTH + 2.4;
+        const board = worldToScreen(point.x + normal.x * lat * side, point.y + normal.y * lat * side, camera);
+        if (board.x < -40 || board.x > W + 40 || board.y < -40 || board.y > H + 40) continue;
+        const pa = sampleTrack(d + 2);
+        const pb = sampleTrack(d + 10);
+        const na = trackRight(pa);
+        const nb = trackRight(pb);
+        const s1 = worldToScreen(pa.x + na.x * lat * side, pa.y + na.y * lat * side, camera);
+        const s2 = worldToScreen(pb.x + nb.x * lat * side, pb.y + nb.y * lat * side, camera);
+        drawChevron(board.x, board.y, Math.atan2(s2.y - s1.y, s2.x - s1.x));
+      }
+    }
+
+    const firstTree = Math.floor(start / 9) * 9;
+    for (let d = firstTree; d <= end; d += 9) {
+      const density = 0.45 + (Math.sin(d * 0.021) * 0.5 + Math.sin(d * 0.043 + 1.7) * 0.5) * 0.55;
       const point = sampleTrack(d);
       const normal = trackRight(point);
       for (const side of [-1, 1]) {
         const rows = side === race.cliffWallSide ? 2 : 1;
         for (let row = 0; row < rows; row++) {
-          const distanceFromRoad = ROAD_HALF_WIDTH + 7 + (Math.floor(d / 13) % 3) * 2.5 + row * 3.2;
-          const worldX = point.x + normal.x * distanceFromRoad * side;
-          const worldY = point.y + normal.y * distanceFromRoad * side;
+          const slotSeed = Math.floor(d / 9) * 7 + row * 131 + (side + 1) * 17;
+          if (hash01(slotSeed) > density) continue;
+          const lat = ROAD_HALF_WIDTH + 6.5 + hash01(slotSeed * 1.7) * 9 + row * 3.4;
+          const along = d + (hash01(slotSeed * 2.3) - 0.5) * 6;
+          const tp = along === d ? point : sampleTrack(along);
+          const tn = trackRight(tp);
+          const worldX = tp.x + tn.x * lat * side + (hash01(slotSeed * 3.1) - 0.5) * 2;
+          const worldY = tp.y + tn.y * lat * side + (hash01(slotSeed * 4.7) - 0.5) * 2;
           const screen = worldToScreen(worldX, worldY, camera);
-          if (screen.x < -70 || screen.x > W + 70 || screen.y < -70 || screen.y > H + 70) continue;
-          const variation = Math.abs(Math.floor(d / 13)) % 4;
-          drawTree(screen.x, screen.y, 11 + variation * 3 - row * 2);
+          if (screen.x < -80 || screen.x > W + 80 || screen.y < -80 || screen.y > H + 80) continue;
+          const size = 9 + hash01(slotSeed * 5.9) * 10 - row * 2.5;
+          drawTree(screen.x, screen.y, size, slotSeed);
+        }
+      }
+      if (highGraphics) {
+        const propSeed = Math.floor(d / 9) * 23 + 5;
+        const roll = hash01(propSeed * 1.3);
+        if (roll > 0.62) {
+          const side2 = roll > 0.81 ? -1 : 1;
+          const lat2 = ROAD_HALF_WIDTH + 3.2 + hash01(propSeed * 2.9) * 1.6;
+          const pp = sampleTrack(d + 4);
+          const pn = trackRight(pp);
+          const ps = worldToScreen(pp.x + pn.x * lat2 * side2, pp.y + pn.y * lat2 * side2, camera);
+          if (ps.x > -30 && ps.x < W + 30 && ps.y > -30 && ps.y < H + 30) {
+            drawProp(ps.x, ps.y, 3 + hash01(propSeed * 3.7) * 3, roll > 0.81 ? "rock" : "bush", propSeed);
+          }
         }
       }
     }
@@ -6622,6 +6906,17 @@
     if (race.timeOfDay === "night") {
       ctx.fillStyle = "rgba(8,12,34,.38)";
       ctx.fillRect(0, 0, W, H);
+      if (race.mode !== "2p") {
+        const poolX = W / 2;
+        const poolY = PLAYER_SCREEN_Y - 95;
+        const pool = ctx.createRadialGradient(poolX, poolY, 10, poolX, poolY, 150);
+        pool.addColorStop(0, "rgba(255,242,200,.15)");
+        pool.addColorStop(1, "rgba(255,242,200,0)");
+        ctx.fillStyle = pool;
+        ctx.beginPath();
+        ctx.ellipse(poolX, poolY, 95, 150, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85);
     vignette.addColorStop(0, "rgba(0,0,0,0)");

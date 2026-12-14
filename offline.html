@@ -5996,6 +5996,16 @@ border-radius: 0;
       }
     }
 
+    // Corner discipline: in a corner a rival can only hold or lose speed,
+    // never gain it — and a rival AHEAD of you bleeds extra pace there, so
+    // corners are where the player gets the pass done, not where the AI
+    // mysteriously accelerates away.
+    const rivalCorner = Math.abs(race.rivalSmCurv || 0);
+    if (rivalCorner > 0.015) {
+      const leadTax = gap < 0 ? clamp(-gap / 150, 0, 1) * 0.15 : 0;
+      targetSpeed = Math.min(targetSpeed, Math.max(race.rivalSpeed * (1 - leadTax), 30));
+    }
+
     targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
 
     const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 0.55 : 1);

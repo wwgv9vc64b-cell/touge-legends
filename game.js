@@ -244,7 +244,7 @@
     akagi: { id: "akagi", name: "AKAGI MOUNTAIN", location: "GUNMA, JAPAN", difficulty: 3, length: 1800, repRequired: 14000, description: "The Takahashi brothers' turf. Emperor has arrived.", opponents: ["keisuke", "ryosuke", "sudo"], sky: "#243b50", grass: "#1e3d27", road: "#393939" },
     irohazaka: { id: "irohazaka", name: "IROHAZAKA", location: "TOCHIGI, JAPAN", difficulty: 4, length: 1750, repRequired: 18000, description: "Hairpin stacked on hairpin. Home of the jump.", opponents: ["kai", "sudo"], sky: "#2e4152", grass: "#1f3a26", road: "#373737" },
     happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 2400, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" },
-    tsubaki: { id: "tsubaki", name: "MOUNT TSUBAKI", location: "KANAGAWA, JAPAN", difficulty: 6, length: 4000, repRequired: 0, finalStage: true, description: "The longest pass in the game. Kanagawa's silent ace holds the summit.", opponents: ["shinji"], sky: "#22334d", grass: "#1d3a2c", road: "#383838" }
+    tsubaki: { id: "tsubaki", name: "MOUNT TSUBAKI", location: "KANAGAWA, JAPAN", difficulty: 6, length: 5500, repRequired: 0, finalStage: true, description: "The longest pass in the game. Kanagawa's silent ace holds the summit.", opponents: ["shinji"], sky: "#22334d", grass: "#1d3a2c", road: "#383838" }
   };
 
   const ENDLESS_COURSE = {
@@ -1042,6 +1042,7 @@
     offroadTimer: 0, railHits: 0,
     rivalDistance: 0, rivalSpeed: 0, rivalLateral: 0.9,
     rivalAttackTimer: 0, rivalAttackCooldown: 5, rivalLine: 0.9,
+    bossRush: false,
     rivalJumpTimer: 0, rivalJumpCooldown: 14,
     rivalTier: 1,
     dialogTimer: 0, dialogCooldown: 3, prevGapSign: 0, startLinePending: null,
@@ -2283,21 +2284,21 @@
       if (beaten) {
         card.innerHTML = `
           <h3>MOUNT TSUBAKI — CONQUERED</h3>
-          <p>KANAGAWA, JAPAN · 4.0 KM</p>
+          <p>KANAGAWA, JAPAN · 5.5 KM</p>
           <p>Shinji Inui has been beaten. There is nothing left on the mountain. The white Levin still runs Tsubaki every night if you want a rematch.</p>
           <p style="color:#ffd000;font-size:12px">TOUGE LEGENDS · 100%</p>
           <button type="button" class="race-btn">REMATCH SHINJI</button>`;
       } else if (ready) {
         card.innerHTML = `
           <h3>SHINJI INUI — THE LAST BATTLE</h3>
-          <p>MOUNT TSUBAKI, KANAGAWA · 4.0 KM</p>
+          <p>MOUNT TSUBAKI, KANAGAWA · 5.5 KM</p>
           <p>The longest mountain there is. A quiet kid from Kanagawa runs a white Levin up it — and he has never lost. Not to anyone. The mountain is open. He's waiting at the top.</p>
           <p class="rep-note">EVERY RIVAL BEATEN AT LV.5 · BOTH BOSSES DOWN</p>
           <button type="button" class="race-btn">CHALLENGE SHINJI</button>`;
       } else {
         card.innerHTML = `
           <h3>??? — THE LAST MOUNTAIN</h3>
-          <p>MOUNT TSUBAKI, KANAGAWA · 4.0 KM</p>
+          <p>MOUNT TSUBAKI, KANAGAWA · 5.5 KM</p>
           <p>A road leads past Akina to Kanagawa's highest pass. Word is a silent kid in a white Levin holds the summit and has never lost. The mountain only opens for a driver who has beaten every rival again at REMATCH LV.5 — the ghost and his teacher included.</p>
           <p class="rep-note">RIVALS BEATEN AT LV.5: ${atFive} / ${tiered.length} · ${hasDefeated("takumi") && hasDefeated("bunta") ? "BOSSES DEFEATED" : "BOSSES STILL STANDING"}</p>
           <button type="button" class="race-btn" disabled>LOCKED</button>`;
@@ -2317,24 +2318,28 @@
     // BOSS BATTLES — every defeated boss keeps running the mountain.
     const bossIds = ["takumi", "bunta", "shinji"].filter(hasDefeated);
     if (bossIds.length) {
+      const allBossesDown = bossIds.length === 3;
       const card = document.createElement("div");
       card.className = "course-card secret-card";
       const rows = bossIds.map(id => {
         const r = RIVALS[id];
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);">
-            <div><strong style="color:#ffd000">${r.name}</strong><br><span style="font-size:11px;opacity:.75">${r.car} · ${COURSES[r.course].name}</span></div>
+            <div><strong style="color:#ffd000">${r.name}</strong><br><span style="font-size:11px;opacity:.75">${r.car} · ${COURSES[r.course].name}${allBossesDown ? " · FULL POWER" : ""}</span></div>
             <button type="button" class="race-btn boss-race" data-boss="${id}">RACE</button>
           </div>`;
       }).join("");
       card.innerHTML = `
         <h3>★ BOSS BATTLES</h3>
-        <p>The bosses you've put away. They never stop running the mountain — race any of them, anytime.</p>
+        <p>${allBossesDown
+          ? "All three bosses are back at full power — they never brake, they mirror your pace, and their machines match yours plus 15%. Beat them all again if you can."
+          : "The bosses you've put away. They never stop running the mountain — race any of them, anytime. Beat all three and they return at full power."}</p>
         ${rows}`;
       card.querySelectorAll(".boss-race").forEach(btn => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.boss;
           data.selectedCourse = RIVALS[id].course;
           data.selectedRival = id;
+          if (allBossesDown) data.pendingBossRush = id;
           saveGame();
           startRace(false);
         });
@@ -3881,6 +3886,8 @@
     race.mode = mode || "single";
     race.practice = race.mode === "single" && practice;
     race.solo = race.practice || race.mode === "timeattack" || race.mode === "drift";
+    race.bossRush = !race.practice && race.mode === "single" && data.pendingBossRush === data.selectedRival;
+    data.pendingBossRush = null;
 
     if (
       race.mode === "single" &&
@@ -4386,19 +4393,20 @@
       return;
     }
 
-    const push = 2.6 * dt;
+    const bully = race.bossRush || currentRival()?.id === "shinji";
+    const push = (bully ? 4.4 : 2.6) * dt;
     if (race.lateral <= race.rivalLateral) {
       race.lateral -= push;
-      race.rivalLateral += push * 0.7;
+      race.rivalLateral += push * (bully ? 0.25 : 0.7);
     } else {
       race.lateral += push;
-      race.rivalLateral -= push * 0.7;
+      race.rivalLateral -= push * (bully ? 0.25 : 0.7);
     }
 
     if (gap < 0) {
       race.speed = Math.max(0, race.speed - 16 * dt);
     } else {
-      race.rivalSpeed = Math.max(0, race.rivalSpeed - 16 * dt);
+      race.rivalSpeed = Math.max(0, race.rivalSpeed - (bully ? 3 : 16) * dt);
     }
 
     race.shake = Math.max(race.shake, 1.6);
@@ -5009,7 +5017,14 @@
 
     const diffSetting = data.settings.difficulty || "normal";
     const diffMul = diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.05 : 1;
-    const effSpeed = rival.speed * tierSpeed * ngMul * diffMul;
+    const bossRush = race.bossRush && ["takumi", "bunta", "shinji"].includes(rival.id);
+    const apexAce = rival.id === "shinji" || bossRush;
+    let effSpeed = rival.speed * tierSpeed * ngMul * diffMul;
+    if (apexAce) {
+      const playerUp = upgradesFor(data.selectedCar);
+      const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
+      effSpeed = Math.max(effSpeed, playerMax * 1.15 * diffMul);
+    }
     const aggression = clamp((rival.aggression + tierSkill) / 100, 0, 1);
     const cornering = clamp((rival.cornering + tierSkill) / 100, 0, 1);
     const difficulty = rival.difficulty;
@@ -5046,7 +5061,8 @@
     let cornerFloor = 0.68 + cornering * 0.22;
     if (style.perfect) cornerFloor += 0.05;
     if (style.cornerKing) cornerFloor += 0.06;
-    cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(0.97, cornerFloor));
+    if (apexAce) cornerFloor = 1.0;
+    cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
 
     const paceJitter = style.perfect ? 0.3 : 1;
     const paceVariation = inHairpin ? 0 : Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
@@ -5093,10 +5109,18 @@
       }
     }
 
-    targetSpeed = Math.min(effSpeed * 1.12, Math.max(0, targetSpeed));
+    // Apex ace mirror: when the player is ahead, copy their pace and line to
+    // glue himself to their tail. He keeps pace with whatever you drive.
+    let chaserCap = effSpeed * 1.12;
+    if (apexAce && gap > 0 && gap < 260) {
+      targetSpeed = Math.max(targetSpeed, race.speed + 1.5);
+      chaserCap = Math.max(chaserCap, race.speed + 2);
+    }
 
-    const aiAcceleration = 27 + difficulty * 9;
-    const aiBraking = 30 + difficulty * 13;
+    targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
+
+    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 1.15 : 1);
+    const aiBraking = (30 + difficulty * 13) * (apexAce ? 1.15 : 1);
     const difference = targetSpeed - race.rivalSpeed;
 
     if (difference > 0) {
@@ -5124,13 +5148,15 @@
       );
     }
 
-    const playerBehind = gap < -8 && gap > -75;
-    const playerAhead = gap > 0 && gap < 120;
+    const playerBehind = gap < -8 && gap > -(apexAce ? 140 : 75);
+    const playerAhead = gap > 0 && gap < (apexAce ? 260 : 120);
 
-    if (playerBehind) {
-      const blockBias = 0.25 + aggression * 0.5;
+    if (apexAce && playerAhead && gap < 60) {
+      lineTarget = race.lateral;
+    } else if (playerBehind) {
+      const blockBias = (0.25 + aggression * 0.5) * (apexAce ? 1.5 : 1);
       lineTarget = clamp(race.lateral + Math.sign(race.rivalLateral - race.lateral || 1) * blockBias, -1.5, 1.5);
-    } else if (playerAhead && difficulty >= 2) {
+    } else if (playerAhead && difficulty >= 2 && !(apexAce && gap < 260)) {
       lineTarget = race.lateral > 0 ? -1.2 : 1.2;
     }
 
@@ -7393,7 +7419,7 @@
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
     { version: "1.2", date: "2026-12-15", name: "THE LAST MOUNTAIN", items: [
-      "New final course: Mount Tsubaki, Kanagawa — 4.0 km, the longest pass in the game",
+      "New final course: Mount Tsubaki, Kanagawa — 5.5 km, the longest pass in the game",
       "New final boss: Shinji Inui and his white Levin — the true last battle",
       "Unlocked only in New Game+ after beating every rival again at REMATCH LV.5 (ghost and Bunta included)"
     ] },

@@ -3,6 +3,14 @@
 Big updates get a version and a section here. Small tweaks (effects, balance
 numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 
+## 1.2 — 2026-12-15
+
+**The Last Mountain.** After you enter New Game+ and beat every rival again —
+each one at **REMATCH LV.5**, plus the ghost and his teacher — a third secret
+card appears: **Mount Tsubaki, Kanagawa, 4.0 km**, the longest course in the
+game. At the summit waits **Shinji Inui**, a quiet kid in a white Levin who has
+never lost. Beat him and the game is 100%.
+
 ## 1.1 — 2026-12-14
 
 **Cloud saves.** Settings → Save Data → "Upload to cloud" gives you a short

@@ -242,7 +242,8 @@
     usui: { id: "usui", name: "USUI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 2150, repRequired: 9000, description: "Blind sweepers and cedar walls. Impact Blue territory.", opponents: ["mako_sayuki"], sky: "#2b3f55", grass: "#22412c", road: "#3c3c3c" },
     akagi: { id: "akagi", name: "AKAGI MOUNTAIN", location: "GUNMA, JAPAN", difficulty: 3, length: 1800, repRequired: 14000, description: "The Takahashi brothers' turf. Emperor has arrived.", opponents: ["keisuke", "ryosuke", "sudo"], sky: "#243b50", grass: "#1e3d27", road: "#393939" },
     irohazaka: { id: "irohazaka", name: "IROHAZAKA", location: "TOCHIGI, JAPAN", difficulty: 4, length: 1750, repRequired: 18000, description: "Hairpin stacked on hairpin. Home of the jump.", opponents: ["kai", "sudo"], sky: "#2e4152", grass: "#1f3a26", road: "#373737" },
-    happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 2400, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" }
+    happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 2400, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" },
+    tsubaki: { id: "tsubaki", name: "MOUNT TSUBAKI", location: "KANAGAWA, JAPAN", difficulty: 6, length: 4000, repRequired: 0, finalStage: true, description: "The longest pass in the game. Kanagawa's silent ace holds the summit.", opponents: ["shinji"], sky: "#22334d", grass: "#1d3a2c", road: "#383838" }
   };
 
   const ENDLESS_COURSE = {
@@ -291,7 +292,8 @@
 
     takumi: { id: "takumi", name: "TAKUMI FUJIWARA", car: "TRUENO AE86 — CARBON HOOD", carId: "takumi86", carColor: "#f2f2ee", difficulty: 6, aggression: 70, cornering: 99, speed: 200, reward: 25000, course: "akina", secret: true, style: { perfect: true }, description: "The ghost of Akina. Carbon hood, stripped weight, 11,000 RPM. He doesn't talk much. He doesn't need to.", dialogue: { start: "...", taunt: ["...", "...The water truck comes first.", "...I don't lose on this downhill."], pressed: ["...You're fast.", "...Who taught you to drive?", "...The gutter. I dropped a tire into the gutter."], overtake: "...", overtaken: "...Nice pass.", win: "...One more time.", lose: "...You beat the Eight-Six. Not many have." } },
 
-    bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. The Impreza is yours." } }
+    bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. The Impreza is yours." } },
+    shinji: { id: "shinji", name: "SHINJI INUI", car: "COROLLA LEVIN AE86", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 8, aggression: 58, cornering: 99, speed: 219, reward: 100000, course: "tsubaki", secret: true, style: { perfect: true, chaser: true }, description: "Kanagawa's silent ace. A quiet kid in a white Levin who has never lost a race. He doesn't chase you. He waits for you to make the mistake.", dialogue: { start: "I'm Shinji. I don't talk much. I drive.", taunt: ["You're slowing down.", "My line is better.", "Is that everything?"], pressed: ["...This is fun.", "You're better than the others.", "I won't lose. Not here."], overtake: "Too slow.", overtaken: "...Fast.", win: "I never lose. That's all.", lose: "...So this is losing. ...It's not bad." } }
   };
 
   // Season-flavored chatter (original lines, any rival).
@@ -404,6 +406,7 @@
       stats: { races: 0, km: 0, earned: 0, carRaces: {}, jumps: 0 },
       endlessBest: { dist: 0, car: null },
       rematchTier: {},
+      defeatedTier: {},
       carUpgrades: { ae86: { engine: 0, turbo: 0, gearbox: 0, weight: 0, handling: 0, tires: 0, brakes: 0 } },
       ngPlus: false,
       flagRainWin: false,
@@ -433,7 +436,8 @@
         stats: { ...defaults.stats, ...(saved.stats || {}) },
         endlessBest: saved.endlessBest || { dist: 0, car: null },
         storySeen: saved.storySeen || {},
-        rematchTier: saved.rematchTier || {}
+        rematchTier: saved.rematchTier || {},
+        defeatedTier: saved.defeatedTier || {}
       };
       ["ownedCars", "defeatedRivals", "completedCourses"].forEach(k => {
         if (!Array.isArray(merged[k])) merged[k] = defaults[k];
@@ -1137,7 +1141,7 @@
   }
 
   function ensureCourseUnlocks() {
-    Object.values(COURSES).forEach(course => {
+    regularCourses().forEach(course => {
       const required = course.repRequired || 0;
       if (data.totalDriftPoints >= required && !data.unlockedCourses.includes(course.id)) {
         data.unlockedCourses.push(course.id);
@@ -1146,6 +1150,8 @@
   }
 
   function courseUnlocked(id) {
+    const course = COURSES[id];
+    if (course && course.finalStage) return finalStageUnlocked();
     if (id === "akina") return true;
     return data.unlockedCourses.includes(id);
   }
@@ -1157,8 +1163,26 @@
     return rivalOk && repOk;
   }
 
+  function regularCourses() {
+    return Object.values(COURSES).filter(course => !course.finalStage);
+  }
+
+  function finalTierRivals() {
+    const ids = [];
+    regularCourses().forEach(course => course.opponents.forEach(id => {
+      if (RIVALS[id] && !RIVALS[id].secret && !ids.includes(id)) ids.push(id);
+    }));
+    return ids;
+  }
+
+  function finalStageUnlocked() {
+    if (!data.ngPlus || !allRivalsDefeated()) return false;
+    if (!hasDefeated("takumi") || !hasDefeated("bunta")) return false;
+    return finalTierRivals().every(id => (data.defeatedTier[id] || 0) >= 5);
+  }
+
   function allRivalsDefeated() {
-    return Object.values(COURSES).every(course => course.opponents.every(hasDefeated));
+    return regularCourses().every(course => course.opponents.every(hasDefeated));
   }
 
   function secretStage() {
@@ -1239,7 +1263,7 @@
       ace: data.totalWins >= 10,
       collector: data.ownedCars.length >= 8,
       drift_king: data.totalDriftPoints >= 100000,
-      all_mountains: Object.values(COURSES).every(c => c.opponents.some(hasDefeated)),
+      all_mountains: regularCourses().every(c => c.opponents.some(hasDefeated)),
       rain_master: data.flagRainWin,
       snow_drifter: data.flagSnowWin,
       endless_10: (data.endlessBest?.dist || 0) >= 10000,
@@ -1572,7 +1596,8 @@
   }
 
   const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@fe18812ce6e03d99ca414949d031dcde4d86a5f3/img/cars/"];
-  const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo" };
+  const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo", shinji: "shinji-levin" };
+  const RIVAL_TOP = { shinji: "shinji-levin" };
   const carPhotoState = new Map();
 
   function setCarPortrait(img, model, color) {
@@ -1997,7 +2022,7 @@
     const list = $("twop-course-list");
     if (!list) return;
     list.innerHTML = "";
-    Object.values(COURSES).forEach(course => {
+    regularCourses().forEach(course => {
       const selected = data.selectedCourse === course.id;
       const card = document.createElement("div");
       card.className = "course-card";
@@ -2044,7 +2069,7 @@
     ensureTrophyScreen();
     const medalGrid = $("medal-grid");
     medalGrid.innerHTML = "";
-    Object.values(COURSES).forEach(course => {
+    regularCourses().forEach(course => {
       const m = data.medals[course.id] || {};
       const card = document.createElement("div");
       card.className = "trophy-card";
@@ -2150,7 +2175,7 @@
         (seasonal.length ? `<small>SEASONAL CHALLENGER ON AKINA: ${seasonal.join(" + ")}</small>` : `<small>No seasonal challengers this season — the regular roster holds the mountain.</small>`);
     }
 
-    Object.values(COURSES).forEach(course => {
+    regularCourses().forEach(course => {
       const unlocked = courseUnlocked(course.id);
       const progress = Math.round(courseProgress(course.id) * 100);
       const record = getRecord(course.id);
@@ -2239,6 +2264,47 @@
         checkBadges();
         renderCareer();
       });
+      list.appendChild(card);
+    }
+
+    if (data.ngPlus && secret === "done") {
+      const tiered = finalTierRivals();
+      const atFive = tiered.filter(id => (data.defeatedTier[id] || 0) >= 5).length;
+      const ready = finalStageUnlocked();
+      const beaten = hasDefeated("shinji");
+      const card = document.createElement("div");
+      card.className = "course-card secret-card";
+      if (beaten) {
+        card.innerHTML = `
+          <h3>MOUNT TSUBAKI — CONQUERED</h3>
+          <p>KANAGAWA, JAPAN · 4.0 KM</p>
+          <p>Shinji Inui has been beaten. There is nothing left on the mountain. The white Levin still runs Tsubaki every night if you want a rematch.</p>
+          <p style="color:#ffd000;font-size:12px">TOUGE LEGENDS · 100%</p>
+          <button type="button" class="race-btn">REMATCH SHINJI</button>`;
+      } else if (ready) {
+        card.innerHTML = `
+          <h3>SHINJI INUI — THE LAST BATTLE</h3>
+          <p>MOUNT TSUBAKI, KANAGAWA · 4.0 KM</p>
+          <p>The longest mountain there is. A quiet kid from Kanagawa runs a white Levin up it — and he has never lost. Not to anyone. The mountain is open. He's waiting at the top.</p>
+          <p class="rep-note">EVERY RIVAL BEATEN AT LV.5 · BOTH BOSSES DOWN</p>
+          <button type="button" class="race-btn">CHALLENGE SHINJI</button>`;
+      } else {
+        card.innerHTML = `
+          <h3>??? — THE LAST MOUNTAIN</h3>
+          <p>MOUNT TSUBAKI, KANAGAWA · 4.0 KM</p>
+          <p>A road leads past Akina to Kanagawa's highest pass. Word is a silent kid in a white Levin holds the summit and has never lost. The mountain only opens for a driver who has beaten every rival again at REMATCH LV.5 — the ghost and his teacher included.</p>
+          <p class="rep-note">RIVALS BEATEN AT LV.5: ${atFive} / ${tiered.length} · ${hasDefeated("takumi") && hasDefeated("bunta") ? "BOSSES DEFEATED" : "BOSSES STILL STANDING"}</p>
+          <button type="button" class="race-btn" disabled>LOCKED</button>`;
+      }
+      const btn = card.querySelector(".race-btn");
+      if (!btn.disabled) {
+        btn.addEventListener("click", () => {
+          data.selectedCourse = "tsubaki";
+          data.selectedRival = "shinji";
+          saveGame();
+          startRace(false);
+        });
+      }
       list.appendChild(card);
     }
   }
@@ -3440,7 +3506,8 @@
     akagi: { segments: [["S", 80], ["T", 0.55, 75], ["S", 50], ["T", -0.60, 70], ["S", 65], ["T", 0.50, 85], ["S", 45], ["T", -0.55, 80], ["S", 70], ["T", 2.50, 20], ["S", 40], ["T", 0.60, 75], ["S", 55], ["T", -0.50, 90], ["S", 35], ["T", -2.45, 21], ["S", 60], ["T", 0.55, 78], ["S", 42], ["T", -0.62, 70]] },
     irohazaka: { segments: [["S", 45], ["T", 2.60, 17], ["S", 30], ["T", -2.60, 17], ["S", 40], ["T", 2.55, 18], ["S", 28], ["T", -2.60, 16], ["S", 50], ["T", 0.60, 60], ["S", 35], ["T", -2.60, 18], ["S", 30], ["T", 2.60, 17], ["S", 42], ["T", -0.50, 70], ["S", 32], ["T", 2.55, 18], ["S", 26], ["T", -2.60, 16]] },
     shomaru: { hairpinRadius: 15, straights: [70, 110, 85, 140, 65, 100, 75], sweepRadius: 78, sweepAngles: [0.62, -0.55, 0.48, -0.68], sweepEvery: 2 },
-    happogahara: { hairpinRadius: 23, straights: [200, 235, 165, 255, 205, 175, 225], sweepRadius: 115, sweepAngles: [0.50, -0.36, 0.44, -0.40], sweepEvery: 1 }
+    happogahara: { hairpinRadius: 23, straights: [200, 235, 165, 255, 205, 175, 225], sweepRadius: 115, sweepAngles: [0.50, -0.36, 0.44, -0.40], sweepEvery: 1 },
+    tsubaki: { segments: [["S", 95], ["T", 0.55, 85], ["S", 75], ["T", -0.60, 78], ["S", 88], ["T", 2.50, 20], ["S", 42], ["T", 0.50, 92], ["S", 68], ["T", -0.55, 84], ["S", 92], ["T", -2.45, 21], ["S", 55], ["T", 0.62, 76], ["S", 80], ["T", -0.48, 98], ["S", 60], ["T", 0.58, 80], ["S", 70], ["T", -0.65, 72], ["S", 85], ["T", 0.46, 100], ["S", 48], ["T", -0.52, 88]] }
   };
 
   function buildTrackPoints(settings, targetLength) {
@@ -5970,7 +6037,7 @@
           camera.fx * rivalPosition.tx + camera.fy * rivalPosition.ty
         );
         if (rivalScreen.x > -100 && rivalScreen.x < W + 100 && rivalScreen.y > -110 && rivalScreen.y < H + 110) {
-          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: rival.carId, color: rival.carColor, angle: relativeAngle + (race.rivalHeading || 0) * 0.85, isPlayer: false, jump: race.rivalJumpTimer > 0 });
+          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: RIVAL_TOP[rival.id] || rival.carId, color: rival.carColor, angle: relativeAngle + (race.rivalHeading || 0) * 0.85, isPlayer: false, jump: race.rivalJumpTimer > 0 });
         }
       }
     }
@@ -6837,6 +6904,7 @@
 
       if (won) {
         if (!hasDefeated(rival.id)) data.defeatedRivals.push(rival.id);
+        data.defeatedTier[rival.id] = Math.max(data.defeatedTier[rival.id] || 0, race.rivalTier);
         data.totalWins++;
         if (rival.id === "takumi" && !ownsCar("takumi86")) data.ownedCars.push("takumi86");
         if (rival.id === "bunta" && !ownsCar("b22b")) data.ownedCars.push("b22b");
@@ -7285,10 +7353,15 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.1";
-  const BUILD_TAG = "v" + GAME_VERSION + " CLOUD SAVES";
+  const GAME_VERSION = "1.2";
+  const BUILD_TAG = "v" + GAME_VERSION + " THE LAST MOUNTAIN";
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.2", date: "2026-12-15", name: "THE LAST MOUNTAIN", items: [
+      "New final course: Mount Tsubaki, Kanagawa — 4.0 km, the longest pass in the game",
+      "New final boss: Shinji Inui and his white Levin — the true last battle",
+      "Unlocked only in New Game+ after beating every rival again at REMATCH LV.5 (ghost and Bunta included)"
+    ] },
     { version: "1.1", date: "2026-12-14", name: "CLOUD SAVES", items: [
       "Cloud sync: upload your save with a code; downloading it moves the save to that PC (one download per code, so saves can't be duplicated)",
       "Same progress at home, at school, on any computer"

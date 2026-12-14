@@ -214,7 +214,7 @@
   // ---------------------------------------------------------
 
   const CARS = {
-    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, description: "Lightweight rear-wheel-drive mountain racer." },
+    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, fourage: true, description: "Lightweight rear-wheel-drive mountain racer." },
     ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, fourage: true, description: "Slow but honest. Some legends start here." },
     eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 24000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
     rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 28000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 12000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
@@ -227,7 +227,7 @@
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#f0f0f0", model: "evo3", unlockRival: "sudo", repRequired: 35000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
     evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, fourage: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
     b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 0, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." }
   };
 
@@ -237,12 +237,12 @@
 
   const COURSES = {
     akina: { id: "akina", name: "AKINA DOWNHILL", location: "GUNMA, JAPAN", difficulty: 1, length: 1500, repRequired: 0, description: "The legendary home mountain.", opponents: ["itsuki", "keisuke", "ryosuke"], sky: "#182b48", grass: "#183b25", road: "#353535" },
-    shomaru: { id: "shomaru", name: "SHOMARU PASS", location: "SAITAMA, JAPAN", difficulty: 2, length: 7200, repRequired: 1500, description: "A narrow, technical mountain pass.", opponents: ["wataru", "takeshi", "mako"], sky: "#263b52", grass: "#24402b", road: "#383838" },
-    myogi: { id: "myogi", name: "MYOGI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 5400, repRequired: 6000, description: "The Night Kids' home ground. Corners everywhere.", opponents: ["keisuke", "takeshi", "daiki"], sky: "#2c3f4e", grass: "#20402a", road: "#3a3a3a" },
-    usui: { id: "usui", name: "USUI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 6000, repRequired: 9000, description: "Blind sweepers and cedar walls. Impact Blue territory.", opponents: ["mako_sayuki"], sky: "#2b3f55", grass: "#22412c", road: "#3c3c3c" },
-    akagi: { id: "akagi", name: "AKAGI MOUNTAIN", location: "GUNMA, JAPAN", difficulty: 3, length: 4800, repRequired: 14000, description: "The Takahashi brothers' turf. Emperor has arrived.", opponents: ["keisuke", "ryosuke", "sudo"], sky: "#243b50", grass: "#1e3d27", road: "#393939" },
-    irohazaka: { id: "irohazaka", name: "IROHAZAKA", location: "TOCHIGI, JAPAN", difficulty: 4, length: 4200, repRequired: 18000, description: "Hairpin stacked on hairpin. Home of the jump.", opponents: ["kai", "sudo"], sky: "#2e4152", grass: "#1f3a26", road: "#373737" },
-    happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 9100, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" }
+    shomaru: { id: "shomaru", name: "SHOMARU PASS", location: "SAITAMA, JAPAN", difficulty: 2, length: 1650, repRequired: 1500, description: "A narrow, technical mountain pass.", opponents: ["wataru", "takeshi", "mako"], sky: "#263b52", grass: "#24402b", road: "#383838" },
+    myogi: { id: "myogi", name: "MYOGI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 1900, repRequired: 6000, description: "The Night Kids' home ground. Corners everywhere.", opponents: ["keisuke", "takeshi", "daiki"], sky: "#2c3f4e", grass: "#20402a", road: "#3a3a3a" },
+    usui: { id: "usui", name: "USUI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 2150, repRequired: 9000, description: "Blind sweepers and cedar walls. Impact Blue territory.", opponents: ["mako_sayuki"], sky: "#2b3f55", grass: "#22412c", road: "#3c3c3c" },
+    akagi: { id: "akagi", name: "AKAGI MOUNTAIN", location: "GUNMA, JAPAN", difficulty: 3, length: 1800, repRequired: 14000, description: "The Takahashi brothers' turf. Emperor has arrived.", opponents: ["keisuke", "ryosuke", "sudo"], sky: "#243b50", grass: "#1e3d27", road: "#393939" },
+    irohazaka: { id: "irohazaka", name: "IROHAZAKA", location: "TOCHIGI, JAPAN", difficulty: 4, length: 1750, repRequired: 18000, description: "Hairpin stacked on hairpin. Home of the jump.", opponents: ["kai", "sudo"], sky: "#2e4152", grass: "#1f3a26", road: "#373737" },
+    happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 2400, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" }
   };
 
   const ENDLESS_COURSE = {
@@ -638,6 +638,8 @@
     if (audio.ctx.state === "suspended") {
       audio.ctx.resume();
     }
+    if (!audio.turbo) loadTurboLoop();
+    if (!audio.fourage) loadFourageLoop();
     syncAudioToggles();
     updateRadio();
   }
@@ -769,20 +771,23 @@
     const fourage = audio.fourage;
     if (fourage && carHasFourage(data.selectedCar)) {
       const revBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
-      fourage.src.playbackRate.setTargetAtTime(0.5 + revBand * 0.52, t, 0.05);
+      fourage.src.playbackRate.setTargetAtTime(0.9 + revBand * 0.35, t, 0.05);
       const sampleGain = active ? 0.30 + (throttle ? 0.24 : 0) + revBand * 0.14 : 0;
       fourage.gain.gain.setTargetAtTime(sampleGain, t, 0.08);
       engLoad = load * 0.4;
     }
     eng.gain.gain.setTargetAtTime(engLoad, t, 0.09);
-    const screech = active && race.drifting && race.speed > 30 ? 0.15 : 0;
+    const slip = Math.abs(race.slipAngle || 0);
+    const screech = active && race.speed > 30 && (race.drifting || slip > 0.12)
+      ? Math.min(0.22, Math.max(0, slip - 0.1) * 0.4) * Math.min(1, race.speed / 130)
+      : 0;
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
     const turbo = audio.turbo;
     if (turbo) {
-      const spoolBand = clamp((rpm - 1200) / (8300 - 1200), 0, 1);
+      const spoolBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
       const onThrottle = active && (race.keys.KeyW || race.keys.ArrowUp);
       const spool = onThrottle && carHasTurbo(data.selectedCar)
-        ? Math.pow(spoolBand, 0.9) * 1.0
+        ? Math.min(1.4, Math.pow(spoolBand, 0.9) * 1.4)
         : 0;
       turbo.gain.gain.setTargetAtTime(spool, t, 0.06);
       turbo.src.playbackRate.setTargetAtTime(0.85 + spoolBand * 0.5, t, 0.1);
@@ -1855,6 +1860,9 @@
       <div class="setting-row"><label>MOVE / BACKUP SAVE</label>
         <div><button type="button" id="save-export" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">EXPORT CODE</button>
         <button type="button" id="save-import" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">IMPORT CODE</button></div></div>
+      <div class="setting-row"><label>CLOUD SYNC — PLAY FROM ANY PC</label>
+        <div><button type="button" id="save-cloud-up" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">UPLOAD TO CLOUD</button>
+        <button type="button" id="save-cloud-down" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">DOWNLOAD FROM CLOUD</button></div></div>
       <h3 class="subheading">VERSION</h3>
       <div class="setting-row"><label>WHAT'S NEW — V${GAME_VERSION}</label>
         <div id="changelog-box" style="width:100%;max-width:560px;max-height:240px;overflow-y:auto;border:1px solid #455168;background:#10161f;padding:10px;display:flex;flex-direction:column;gap:10px;"></div></div>
@@ -2921,24 +2929,57 @@
       try {
         const json = decodeURIComponent(escape(atob(code.trim())));
         const imported = JSON.parse(json);
-        if (!imported || typeof imported.money !== "number" || !Array.isArray(imported.ownedCars)) {
-          throw new Error("not a Touge Legends save code");
-        }
-        localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
-        Object.assign(data, loadSave());
-        updateMoney();
-        applySpeedUnitLabels();
-        applyDisplayScale();
-        applyScreenFill();
-        syncAudioToggles();
-        renderCareer();
-        renderGarage();
-        saveGame();
-        flashSaved();
+        applyImportedSave(imported);
         alert("Save imported! Money: " + moneyText(data.money));
       } catch (error) {
         alert("Import failed: " + error.message);
       }
+      return;
+    }
+    if (event.target.closest("#save-cloud-up")) {
+      if (!CLOUD_DB_URL) {
+        alert("Cloud sync is not wired up yet — the database URL is missing from the build.");
+        return;
+      }
+      const code = cloudCode();
+      fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      }).then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        prompt("Uploaded! Your cloud code — entering it on a PC MOVES the save there (one download, then the code is used up):", code);
+      }).catch(error => {
+        alert("Cloud upload failed: " + error.message);
+      });
+      return;
+    }
+    if (event.target.closest("#save-cloud-down")) {
+      if (!CLOUD_DB_URL) {
+        alert("Cloud sync is not wired up yet — the database URL is missing from the build.");
+        return;
+      }
+      const code = prompt("Enter your cloud code:");
+      if (!code) return;
+      fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code.trim().toUpperCase() + ".json")
+        .then(response => {
+          if (!response.ok) throw new Error(response.status === 404 ? "no save found for that code" : "HTTP " + response.status);
+          return response.json();
+        })
+        .then(cloudSave => {
+          applyImportedSave(cloudSave);
+          return fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code.trim().toUpperCase() + ".json", { method: "DELETE" }).catch(() => null);
+        })
+        .then(deleted => {
+          if (deleted && deleted.ok) {
+            alert("Save moved to this PC! Money: " + moneyText(data.money) + "\n\nThe cloud code is now used up. Upload again from this PC to move the save somewhere else.");
+          } else {
+            alert("Save loaded! Money: " + moneyText(data.money) + "\n\nHeads up: the cloud copy couldn't be removed, so the code still works.");
+          }
+        })
+        .catch(error => {
+          alert("Cloud download failed: " + error.message);
+        });
       return;
     }
     if (event.target.closest("#continue-btn")) {
@@ -2970,6 +3011,30 @@
       return;
     }
   });
+
+  function applyImportedSave(imported) {
+    if (!imported || typeof imported.money !== "number" || !Array.isArray(imported.ownedCars)) {
+      throw new Error("not a Touge Legends save");
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
+    Object.assign(data, loadSave());
+    updateMoney();
+    applySpeedUnitLabels();
+    applyDisplayScale();
+    applyScreenFill();
+    syncAudioToggles();
+    renderCareer();
+    renderGarage();
+    saveGame();
+    flashSaved();
+  }
+
+  function cloudCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return code;
+  }
 
   function startTwoPlayerFromSetup() {
     try {
@@ -4371,27 +4436,28 @@
     // ---- ON-ICE DRIFT PHYSICS (Initial D: Drift Stage feel) ----
     // Tuning constants — tweak these to change the slipperiness:
     //   ICE_LATERAL_RETENTION — how much sideways momentum survives each
-    //     frame (0.955 = very icy; 0.90 = grippier; scale: 1/60s frame).
+    //     frame (0.955 = current; higher = icier; scale: 1/60s frame).
     //   STEER_ANGULAR_ACCEL — how fast the nose builds rotation speed.
     //   THRUST_PULL_FACTOR — how strongly throttle pulls the car toward
     //     where the nose points (counter-steer "pull" through hairpins).
     //   CURVATURE_SLIDE_SCALE — how hard corners bend the car's nose
     //     away from where you're pointing (understeer push outward).
-    const ICE_LATERAL_RETENTION = 0.964;
-    const STEER_ANGULAR_ACCEL = 9.5;
-    const THRUST_PULL_FACTOR = 0.9;
+    const ICE_LATERAL_RETENTION = 0.955;
+    const STEER_ANGULAR_ACCEL = 10.5;
+    const THRUST_PULL_FACTOR = 0.95;
     const CURVATURE_SLIDE_SCALE = 1.0;
 
     if (race.angVel === undefined) race.angVel = 0;
     if (race.lateralVel === undefined) race.lateralVel = 0;
     if (race.slipAngle === undefined) race.slipAngle = 0;
 
-    const steerResponse = 5.8 + handlingBonus * 1.5;
-    race.steering = lerp(race.steering, steeringInput, clamp(dt * steerResponse, 0, 1));
+    const baseHandling = (car.handling || 80) / 95;
+    const steerResponse = (5.8 + handlingBonus * 1.5) * (0.92 + 0.16 * baseHandling);
+    race.steering = lerp(race.steering, steeringInput, clamp(dt * (steeringInput !== 0 ? steerResponse : 3.6), 0, 1));
 
     const speedMps = race.speed * KMH_TO_MPS;
     const curvature = getTrackCurvature(race.distance);
-    const turnRate = (1.05 + (race.speed / 145) * 1.35) * (1 + handlingBonus * 0.12);
+    const turnRate = (1.02 + (Math.min(race.speed, 145) / 145) * 1.32 + (Math.max(0, race.speed - 145) / 145) * 0.30) * (1 + handlingBonus * 0.12);
 
     race.playerJumpTimer = Math.max(0, (race.playerJumpTimer || 0) - dt);
     race.playerJumpCooldown = Math.max(0, (race.playerJumpCooldown || 0) - dt);
@@ -4409,7 +4475,7 @@
 
       race.headingOffset += race.angVel * dt;
 
-      const alignmentStrength = driftKey ? 0.5 : 1.6 - 1.1 * (race.driftBlend || 0);
+      const alignmentStrength = driftKey ? 0.55 : 1.05 - 0.5 * (race.driftBlend || 0) + Math.min(0.6, 1.2 * Math.max(0, Math.abs(race.slipAngle || 0) - 0.35));
       race.headingOffset *= Math.exp(-alignmentStrength * dt);
       race.headingOffset = clamp(race.headingOffset, -1.15, 1.15);
     } else {
@@ -4419,7 +4485,7 @@
 
     const travelAngle = Math.atan2(race.lateralVel, Math.max(6, speedMps));
     race.slipAngle = race.headingOffset - travelAngle;
-    const wantDrift = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.22);
+    const wantDrift = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.26);
     race.driftBlend = clamp((race.driftBlend || 0) + (wantDrift ? 1 : -1) * dt * 4, 0, 1);
     race.drifting = !airborne && (driftKey || race.driftBlend > 0.5);
 
@@ -4442,12 +4508,12 @@
     if (race.playerJumpTimer <= 0) {
       const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
       const driftStatFactor = 1 - car.drift / 260;
-      let gripResponse = 3.1 * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
+      let gripResponse = 3.4 * (0.9 + 0.2 * baseHandling) * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
       gripResponse *= 1 - 0.68 * (race.driftBlend || 0);
       if (driftKey) gripResponse *= 0.32;
       if (race.speed > 120) gripResponse *= 0.85;
 
-      const lateralGrip = 0.8 + 0.2 * (race.driftBlend || 0);
+      const lateralGrip = 0.74 + 0.26 * (race.driftBlend || 0);
       const noseLateral = speedMps * Math.sin(race.headingOffset) * gripMultiplier * lateralGrip;
       race.lateralVel += (noseLateral - race.lateralVel) * clamp(gripResponse * dt, 0, 1);
 
@@ -7213,9 +7279,14 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.0";
-  const BUILD_TAG = "v" + GAME_VERSION + " FLEET COMPLETE";
+  const GAME_VERSION = "1.1";
+  const BUILD_TAG = "v" + GAME_VERSION + " CLOUD SAVES";
+  const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.1", date: "2026-12-14", name: "CLOUD SAVES", items: [
+      "Cloud sync: upload your save with a code; downloading it moves the save to that PC (one download per code, so saves can't be duplicated)",
+      "Same progress at home, at school, on any computer"
+    ] },
     { version: "1.0", date: "2026-12-13", name: "FLEET COMPLETE", items: [
       "Full career: 7 mountain passes, 18 rivals, story intros, badges, medals, New Game+",
       "17 cars with upgrades, paint shop and dealership",

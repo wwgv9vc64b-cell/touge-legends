@@ -6585,7 +6585,7 @@ border-radius: 0;
     }
     const season = currentSeason();
     if (kind !== "rock") {
-      const spriteName = season === "spring" && hash01(seed * 2.1) > 0.45 ? "sakura_bush" : "bush";
+      const spriteName = season === "spring" && hash01(seed * 2.1) > 0.45 ? "sakura_bush" : season === "fall" ? "bush_fall" : "bush";
       const sprite = getEnvTreeImage(spriteName);
       if (sprite && sprite.width) {
         ctx.fillStyle = "rgba(0,0,0,.2)";

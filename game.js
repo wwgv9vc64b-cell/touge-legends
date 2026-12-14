@@ -1855,6 +1855,9 @@
       <div class="setting-row"><label>MOVE / BACKUP SAVE</label>
         <div><button type="button" id="save-export" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">EXPORT CODE</button>
         <button type="button" id="save-import" style="background:#1c2534;color:#fff;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">IMPORT CODE</button></div></div>
+      <div class="setting-row"><label>CLOUD SYNC — PLAY FROM ANY PC</label>
+        <div><button type="button" id="save-cloud-up" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">UPLOAD TO CLOUD</button>
+        <button type="button" id="save-cloud-down" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">DOWNLOAD FROM CLOUD</button></div></div>
       <div id="settings-saved" style="position:fixed;bottom:26px;right:30px;color:#7ee08a;font:12px Orbitron;letter-spacing:2px;opacity:0;transition:opacity .25s;pointer-events:none;">SAVED ✓</div>`;
   }
 
@@ -2907,24 +2910,50 @@
       try {
         const json = decodeURIComponent(escape(atob(code.trim())));
         const imported = JSON.parse(json);
-        if (!imported || typeof imported.money !== "number" || !Array.isArray(imported.ownedCars)) {
-          throw new Error("not a Touge Legends save code");
-        }
-        localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
-        Object.assign(data, loadSave());
-        updateMoney();
-        applySpeedUnitLabels();
-        applyDisplayScale();
-        applyScreenFill();
-        syncAudioToggles();
-        renderCareer();
-        renderGarage();
-        saveGame();
-        flashSaved();
+        applyImportedSave(imported);
         alert("Save imported! Money: " + moneyText(data.money));
       } catch (error) {
         alert("Import failed: " + error.message);
       }
+      return;
+    }
+    if (event.target.closest("#save-cloud-up")) {
+      if (!CLOUD_DB_URL) {
+        alert("Cloud sync is not wired up yet — the database URL is missing from the build.");
+        return;
+      }
+      const code = cloudCode();
+      fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      }).then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        prompt("Uploaded! Your cloud code — write it down and enter it on any PC:", code);
+      }).catch(error => {
+        alert("Cloud upload failed: " + error.message);
+      });
+      return;
+    }
+    if (event.target.closest("#save-cloud-down")) {
+      if (!CLOUD_DB_URL) {
+        alert("Cloud sync is not wired up yet — the database URL is missing from the build.");
+        return;
+      }
+      const code = prompt("Enter your cloud code:");
+      if (!code) return;
+      fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code.trim().toUpperCase() + ".json")
+        .then(response => {
+          if (!response.ok) throw new Error(response.status === 404 ? "no save found for that code" : "HTTP " + response.status);
+          return response.json();
+        })
+        .then(cloudSave => {
+          applyImportedSave(cloudSave);
+          alert("Cloud save loaded! Money: " + moneyText(data.money));
+        })
+        .catch(error => {
+          alert("Cloud download failed: " + error.message);
+        });
       return;
     }
     if (event.target.closest("#continue-btn")) {
@@ -2956,6 +2985,30 @@
       return;
     }
   });
+
+  function applyImportedSave(imported) {
+    if (!imported || typeof imported.money !== "number" || !Array.isArray(imported.ownedCars)) {
+      throw new Error("not a Touge Legends save");
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
+    Object.assign(data, loadSave());
+    updateMoney();
+    applySpeedUnitLabels();
+    applyDisplayScale();
+    applyScreenFill();
+    syncAudioToggles();
+    renderCareer();
+    renderGarage();
+    saveGame();
+    flashSaved();
+  }
+
+  function cloudCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return code;
+  }
 
   function startTwoPlayerFromSetup() {
     try {

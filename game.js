@@ -777,7 +777,10 @@
       engLoad = load * 0.4;
     }
     eng.gain.gain.setTargetAtTime(engLoad, t, 0.09);
-    const screech = active && race.drifting && race.speed > 30 ? 0.15 : 0;
+    const slip = Math.abs(race.slipAngle || 0);
+    const screech = active && race.speed > 30 && (race.drifting || slip > 0.12)
+      ? Math.min(0.22, Math.max(0, slip - 0.1) * 0.4) * Math.min(1, race.speed / 130)
+      : 0;
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
     const turbo = audio.turbo;
     if (turbo) {
@@ -4433,27 +4436,28 @@
     // ---- ON-ICE DRIFT PHYSICS (Initial D: Drift Stage feel) ----
     // Tuning constants — tweak these to change the slipperiness:
     //   ICE_LATERAL_RETENTION — how much sideways momentum survives each
-    //     frame (0.955 = very icy; 0.90 = grippier; scale: 1/60s frame).
+    //     frame (0.955 = current; higher = icier; scale: 1/60s frame).
     //   STEER_ANGULAR_ACCEL — how fast the nose builds rotation speed.
     //   THRUST_PULL_FACTOR — how strongly throttle pulls the car toward
     //     where the nose points (counter-steer "pull" through hairpins).
     //   CURVATURE_SLIDE_SCALE — how hard corners bend the car's nose
     //     away from where you're pointing (understeer push outward).
-    const ICE_LATERAL_RETENTION = 0.964;
-    const STEER_ANGULAR_ACCEL = 9.5;
-    const THRUST_PULL_FACTOR = 0.9;
+    const ICE_LATERAL_RETENTION = 0.955;
+    const STEER_ANGULAR_ACCEL = 10.5;
+    const THRUST_PULL_FACTOR = 0.95;
     const CURVATURE_SLIDE_SCALE = 1.0;
 
     if (race.angVel === undefined) race.angVel = 0;
     if (race.lateralVel === undefined) race.lateralVel = 0;
     if (race.slipAngle === undefined) race.slipAngle = 0;
 
-    const steerResponse = 5.8 + handlingBonus * 1.5;
-    race.steering = lerp(race.steering, steeringInput, clamp(dt * steerResponse, 0, 1));
+    const baseHandling = (car.handling || 80) / 95;
+    const steerResponse = (5.8 + handlingBonus * 1.5) * (0.92 + 0.16 * baseHandling);
+    race.steering = lerp(race.steering, steeringInput, clamp(dt * (steeringInput !== 0 ? steerResponse : 3.6), 0, 1));
 
     const speedMps = race.speed * KMH_TO_MPS;
     const curvature = getTrackCurvature(race.distance);
-    const turnRate = (1.05 + (race.speed / 145) * 1.35) * (1 + handlingBonus * 0.12);
+    const turnRate = (1.02 + (Math.min(race.speed, 145) / 145) * 1.32 + (Math.max(0, race.speed - 145) / 145) * 0.30) * (1 + handlingBonus * 0.12);
 
     race.playerJumpTimer = Math.max(0, (race.playerJumpTimer || 0) - dt);
     race.playerJumpCooldown = Math.max(0, (race.playerJumpCooldown || 0) - dt);
@@ -4471,7 +4475,7 @@
 
       race.headingOffset += race.angVel * dt;
 
-      const alignmentStrength = driftKey ? 0.5 : 1.6 - 1.1 * (race.driftBlend || 0);
+      const alignmentStrength = driftKey ? 0.55 : 1.05 - 0.5 * (race.driftBlend || 0) + Math.min(0.6, 1.2 * Math.max(0, Math.abs(race.slipAngle || 0) - 0.35));
       race.headingOffset *= Math.exp(-alignmentStrength * dt);
       race.headingOffset = clamp(race.headingOffset, -1.15, 1.15);
     } else {
@@ -4481,7 +4485,7 @@
 
     const travelAngle = Math.atan2(race.lateralVel, Math.max(6, speedMps));
     race.slipAngle = race.headingOffset - travelAngle;
-    const wantDrift = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.22);
+    const wantDrift = !airborne && race.speed > 30 && (driftKey || Math.abs(race.slipAngle) > 0.26);
     race.driftBlend = clamp((race.driftBlend || 0) + (wantDrift ? 1 : -1) * dt * 4, 0, 1);
     race.drifting = !airborne && (driftKey || race.driftBlend > 0.5);
 
@@ -4504,12 +4508,12 @@
     if (race.playerJumpTimer <= 0) {
       const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
       const driftStatFactor = 1 - car.drift / 260;
-      let gripResponse = 3.1 * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
+      let gripResponse = 3.4 * (0.9 + 0.2 * baseHandling) * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
       gripResponse *= 1 - 0.68 * (race.driftBlend || 0);
       if (driftKey) gripResponse *= 0.32;
       if (race.speed > 120) gripResponse *= 0.85;
 
-      const lateralGrip = 0.8 + 0.2 * (race.driftBlend || 0);
+      const lateralGrip = 0.74 + 0.26 * (race.driftBlend || 0);
       const noseLateral = speedMps * Math.sin(race.headingOffset) * gripMultiplier * lateralGrip;
       race.lateralVel += (noseLateral - race.lateralVel) * clamp(gripResponse * dt, 0, 1);
 

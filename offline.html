@@ -1129,7 +1129,7 @@ border-radius: 0;
     takumi: { id: "takumi", name: "TAKUMI FUJIWARA", car: "TRUENO AE86 — CARBON HOOD", carId: "takumi86", carColor: "#f2f2ee", difficulty: 6, aggression: 70, cornering: 99, speed: 200, reward: 25000, course: "akina", secret: true, style: { perfect: true }, description: "The ghost of Akina. Carbon hood, stripped weight, 11,000 RPM. He doesn't talk much. He doesn't need to.", dialogue: { start: "...", taunt: ["...", "...The water truck comes first.", "...I don't lose on this downhill."], pressed: ["...You're fast.", "...Who taught you to drive?", "...The gutter. I dropped a tire into the gutter."], overtake: "...", overtaken: "...Nice pass.", win: "...One more time.", lose: "...You beat the Eight-Six. Not many have." } },
 
     bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. The Impreza is yours." } },
-    shinji: { id: "shinji", name: "SHINJI INUI", car: "COROLLA LEVIN AE86", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 8, aggression: 58, cornering: 99, speed: 219, reward: 100000, course: "tsubaki", secret: true, style: { perfect: true, chaser: true }, description: "Kanagawa's silent ace. A quiet kid in a white Levin who has never lost a race. He doesn't chase you. He waits for you to make the mistake.", dialogue: { start: "I'm Shinji. I don't talk much. I drive.", taunt: ["You're slowing down.", "My line is better.", "Is that everything?"], pressed: ["...This is fun.", "You're better than the others.", "I won't lose. Not here."], overtake: "Too slow.", overtaken: "...Fast.", win: "I never lose. That's all.", lose: "...So this is losing. ...It's not bad." } }
+    shinji: { id: "shinji", name: "SHINJI INUI", car: "COROLLA LEVIN AE86", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 8, aggression: 58, cornering: 99, speed: 190, reward: 100000, course: "tsubaki", secret: true, style: { perfect: true, chaser: true, cornerKing: true }, description: "Kanagawa's silent ace. A quiet kid in a white Levin that is nothing special — he is. He doesn't brake for corners. He waits for you to make the mistake.", dialogue: { start: "I'm Shinji. I don't talk much. I drive.", taunt: ["You're slowing down.", "My line is better.", "Is that everything?"], pressed: ["...This is fun.", "You're better than the others.", "I won't lose. Not here."], overtake: "Too slow.", overtaken: "...Fast.", win: "I never lose. That's all.", lose: "...So this is losing. ...It's not bad." } }
   };
 
   // Season-flavored chatter (original lines, any rival).
@@ -5816,7 +5816,7 @@ border-radius: 0;
     const difficulty = rival.difficulty;
 
     const gap = race.distance - race.rivalDistance;
-    const aiGrip = (1.0 + cornering * 0.62) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
+    const aiGrip = (1.0 + cornering * 0.62) * (style.cornerKing ? 1.13 : 1) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
 
     // Smoothed curvature at the rival's own position drives hairpin
     // behavior: clean apex line, no pacing wobble, tail-out drift.
@@ -5832,8 +5832,8 @@ border-radius: 0;
     for (let d = 4; d <= 90; d += 6) {
       const k = Math.abs(getTrackCurvature(race.rivalDistance + d));
       if (k <= 0.002) continue;
-      let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28);
-      if (k > 0.035) cs *= 1 + cornering * 0.10;
+      let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28 + (style.cornerKing ? 0.15 : 0));
+      if (k > 0.035) cs *= 1 + cornering * 0.10 + (style.cornerKing ? 0.14 : 0);
       if (style.lateBrake) cs *= 1.06;
       if (style.snowAce && currentSeason() === "winter") cs *= 1.08;
       cs *= diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.03 : 1;
@@ -5900,19 +5900,20 @@ border-radius: 0;
 
     const curvatureAhead = getTrackCurvature(race.rivalDistance + race.rivalSpeed * 0.4);
     const mastery = rival.lineMastery ? 1 : 0;
+    const apexMaster = style.cornerKing ? 1 : 0;
 
     let lineTarget = clamp(
-      curvatureAhead * (260 + mastery * 140),
-      -1.3 - mastery * 0.3,
-      1.3 + mastery * 0.3
+      curvatureAhead * (260 + mastery * 140 + apexMaster * 70),
+      -1.3 - mastery * 0.3 - apexMaster * 0.25,
+      1.3 + mastery * 0.3 + apexMaster * 0.25
     );
 
     // Hairpins: commit to the inside apex line instead of wobbling wide.
     if (inHairpin) {
       lineTarget = clamp(
-        race.rivalSmCurv * (300 + mastery * 150 + cornering * 90),
-        -1.35,
-        1.35
+        race.rivalSmCurv * (300 + mastery * 150 + cornering * 90 + apexMaster * 90),
+        -1.35 - apexMaster * 0.25,
+        1.35 + apexMaster * 0.25
       );
     }
 
@@ -5928,7 +5929,7 @@ border-radius: 0;
 
     race.rivalLine = lerp(race.rivalLine, lineTarget, clamp(dt * (1.1 + mastery * 1.4), 0, 1));
 
-    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2 + (inHairpin ? 0.8 : 0);
+    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2 + apexMaster * 1.0 + (inHairpin ? 0.8 : 0);
     race.rivalLateral = lerp(race.rivalLateral, race.rivalLine, clamp(dt * laneChangeSpeed, 0, 1));
     race.rivalLateral = clamp(race.rivalLateral, -1.6, 1.6);
 

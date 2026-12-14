@@ -1,0 +1,27 @@
+# Changelog
+
+Big updates get a version and a section here. Small tweaks (effects, balance
+numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
+
+## 1.0 — 2026-12-13
+
+The full game, first numbered release.
+
+- **Career** — 7 mountain passes (Akina, Myogi, Usui, Akagi, Shomaru,
+  Irohazaka, Happogahara), 18 rivals with story intros, dialogue and
+  difficulty tiers, seasonal weather (snow races included), 18 badges,
+  course medals, New Game+ legend stage
+- **Cars** — 17 drivable cars from the Trueno AE86 to Bunta's Impreza 22B,
+  per-car upgrade shop, paint colors, dealership with stat charts and
+  reputation-gated unlocks, test drives
+- **Racing** — on-ice drift physics with lateral momentum and
+  counter-steering, manual transmission (E/Q), turbo boosts, Irohazaka
+  jump, drift-scream manga effects, rival AI that brakes with real corner
+  physics and holds apex lines
+- **Modes** — career rival battles, Endless Downhill (with traffic),
+  Time Attack, Drift Attack, Practice, 2-Player, ghost data replays
+- **Audio** — RACE RADIO eurobeat playlist, engine + turbo spool samples,
+  per-car 4A-GE sound
+- **Art** — full top-down sprite roster for all 17 cars (owner art,
+  fleet-standard width), garage photo previews, single-file offline build
+  (`offline.html`)

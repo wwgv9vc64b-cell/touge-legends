@@ -1858,7 +1858,20 @@
       <div class="setting-row"><label>CLOUD SYNC — PLAY FROM ANY PC</label>
         <div><button type="button" id="save-cloud-up" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;">UPLOAD TO CLOUD</button>
         <button type="button" id="save-cloud-down" style="background:#1c2534;color:#7ee08a;border:1px solid #455168;padding:9px 14px;font:10px Orbitron;cursor:pointer;margin-left:8px;">DOWNLOAD FROM CLOUD</button></div></div>
+      <h3 class="subheading">VERSION</h3>
+      <div class="setting-row"><label>WHAT'S NEW — V${GAME_VERSION}</label>
+        <div id="changelog-box" style="width:100%;max-width:560px;max-height:240px;overflow-y:auto;border:1px solid #455168;background:#10161f;padding:10px;display:flex;flex-direction:column;gap:10px;"></div></div>
       <div id="settings-saved" style="position:fixed;bottom:26px;right:30px;color:#7ee08a;font:12px Orbitron;letter-spacing:2px;opacity:0;transition:opacity .25s;pointer-events:none;">SAVED ✓</div>`;
+  }
+
+  function renderChangelog() {
+    const box = $("changelog-box");
+    if (!box) return;
+    box.innerHTML = RELEASES.map(r => `
+      <div>
+        <div style="color:#ffd000;font:11px Orbitron;letter-spacing:1px;">v${r.version} — ${r.name} <span style="color:#5a6572;">(${r.date})</span></div>
+        ${r.items.map(item => `<div style="color:#aab4c0;font:11px Rajdhani;">• ${item}</div>`).join("")}
+      </div>`).join("");
   }
 
   function renderPlaylistManager() {
@@ -1894,6 +1907,7 @@
     $("setting-sound").value = data.settings.sound ? "on" : "off";
     $("setting-music").value = data.settings.music ? "on" : "off";
     renderPlaylistManager();
+    renderChangelog();
     const shakeSlider = $("setting-shake");
     shakeSlider.value = Math.round(data.settings.shake * 100);
     $("setting-shake-value").textContent = shakeSlider.value + "%";
@@ -7252,7 +7266,18 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const BUILD_TAG = "v3.4.23 HAIRPIN KINGS";
+  const GAME_VERSION = "1.0";
+  const BUILD_TAG = "v" + GAME_VERSION + " FLEET COMPLETE";
+  const RELEASES = [
+    { version: "1.0", date: "2026-12-13", name: "FLEET COMPLETE", items: [
+      "Full career: 7 mountain passes, 18 rivals, story intros, badges, medals, New Game+",
+      "17 cars with upgrades, paint shop and dealership",
+      "Drift physics, manual transmission, turbo, Irohazaka jump, rival AI that holds apex lines",
+      "RACE RADIO playlist + engine and turbo audio",
+      "Top-down owner-art sprites for the entire roster",
+      "Single-file offline build (offline.html)"
+    ] }
+  ];
   try {
     if (!document.getElementById("game-build-tag")) {
       const tag = document.createElement("div");

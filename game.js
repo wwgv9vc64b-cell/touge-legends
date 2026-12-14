@@ -7268,7 +7268,7 @@
 
   const GAME_VERSION = "1.1";
   const BUILD_TAG = "v" + GAME_VERSION + " CLOUD SAVES";
-  const CLOUD_DB_URL = "";
+  const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
     { version: "1.1", date: "2026-12-14", name: "CLOUD SAVES", items: [
       "Cloud sync: upload your save with a code, download it on any PC (Settings → Save Data)",

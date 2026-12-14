@@ -259,7 +259,7 @@
   const RIVALS = {
     itsuki: { id: "itsuki", name: "ITSUKI", car: "AE85 LEVIN", carId: "ae85", carColor: "#eeeeee", difficulty: 1, aggression: 18, cornering: 27, speed: 123, reward: 2500, course: "akina", style: {}, description: "An inexperienced mountain driver learning the basics.", dialogue: { start: "I've been practicing, you know!", taunt: ["My AE85 is faster than you think!", "Wataru-san's tips are finally working!"], pressed: ["Whoa... you're really fast...", "Wait up! That's not fair!"], overtake: "I'm actually ahead?! YES!", overtaken: "Aww, man...", win: "I won! Did everybody see that?!", lose: "Good race! Teach me that sometime, okay?" } },
 
-    keisuke: { id: "keisuke", name: "KEISUKE TAKAHASHI", car: "FD3S RX-7", carId: "fd3s", carColor: "#e9bd35", difficulty: 3, aggression: 80, cornering: 82, speed: 166, reward: 4500, course: "akina", style: {}, description: "An aggressive driver. His FD launches hard, but his temper runs hotter.", dialogue: { start: "Let's see what the Eight-Six can really do.", taunt: ["You're losing already!", "My FD's response is perfect today!", "Is that all you've got?!"], pressed: ["What the—?! Inertia drift?!", "No way... he's faster than me?!", "That cornering... it doesn't make sense!"], overtake: "Out of my way!", overtaken: "Damn it... he got past me!", win: "That's the difference between us. For now.", lose: "Fine... you win this one. Rematch. Anytime." } },
+    keisuke: { id: "keisuke", name: "KEISUKE TAKAHASHI", car: "FD3S RX-7", carId: "fd3s", carColor: "#e9bd35", difficulty: 3, aggression: 80, cornering: 82, speed: 166, reward: 4500, course: "akina", style: { pressure: true }, description: "An aggressive driver. His FD launches hard, but his temper runs hotter.", dialogue: { start: "Let's see what the Eight-Six can really do.", taunt: ["You're losing already!", "My FD's response is perfect today!", "Is that all you've got?!"], pressed: ["What the—?! Inertia drift?!", "No way... he's faster than me?!", "That cornering... it doesn't make sense!"], overtake: "Out of my way!", overtaken: "Damn it... he got past me!", win: "That's the difference between us. For now.", lose: "Fine... you win this one. Rematch. Anytime." } },
 
     ryosuke: { id: "ryosuke", name: "RYOSUKE TAKAHASHI", car: "FC3S RX-7", carId: "fc3s", carColor: "#eeeeeb", difficulty: 4, aggression: 63, cornering: 97, speed: 158, reward: 6500, course: "akina", style: {}, description: "A calculated driver who relies on precision and racing theory.", dialogue: { start: "I've already calculated this race. You lose in sector two.", taunt: ["Everything is going according to theory.", "Your line is degrading. I can see it.", "The data never lies.", "You've already lost. It was decided at the start."], pressed: ["Impossible... my calculations didn't allow for this.", "Interesting... recalculating.", "So the variable was you all along."], overtake: "Checkmate.", overtaken: "So that's your answer... noted.", win: "The theory held. It always does.", lose: "A result outside my predictions... how refreshing." } },
 
@@ -269,7 +269,7 @@
 
     mako: { id: "mako", name: "MAKO SATO", car: "SIL80", carId: "sil80", carColor: "#526eaa", difficulty: 4, aggression: 82, cornering: 91, speed: 184, reward: 8000, course: "shomaru", style: { lateBrake: true }, description: "A smooth and experienced mountain-pass driver.", dialogue: { start: "Usui style, Shomaru edition. Let's go!", taunt: ["My grip is smoother than yours!", "You can't touch this rhythm!"], pressed: ["He's fast... really fast!", "Sayuki would scream at me right now..."], overtake: "Smooth and clean!", overtaken: "Wow... that was a great pass.", win: "That's Usui for you!", lose: "Amazing... teach me that line sometime!" } },
 
-    mako_sayuki: { id: "mako_sayuki", name: "MAKO & SAYUKI", car: "SILEIGHTY", carId: "sil80", carColor: "#526eaa", difficulty: 4, aggression: 78, cornering: 98, speed: 182, reward: 9500, course: "usui", lineMastery: true, style: { lateBrake: true }, description: "Impact Blue. A thousand runs of Usui — there is no line they don't know.", dialogue: { start: "We've run Usui a thousand times. There's no line we don't know.", taunt: ["We know every corner before we see it!", "This is OUR pass!", "Too slow through the sweeper!"], pressed: ["No one reads Usui faster than us...!", "He knows the pass too?! Sayuki, look out!"], overtake: "Sayuki, hold on!", overtaken: "That line was... perfect.", win: "Nobody beats Impact Blue on Usui!", lose: "Incredible... you read our pass better than we did." } },
+    mako_sayuki: { id: "mako_sayuki", name: "MAKO & SAYUKI", car: "SILEIGHTY", carId: "sil80", carColor: "#526eaa", difficulty: 4, aggression: 78, cornering: 98, speed: 182, reward: 9500, course: "usui", lineMastery: true, style: { lateBrake: true, tandem: true }, description: "Impact Blue. A thousand runs of Usui — there is no line they don't know.", dialogue: { start: "We've run Usui a thousand times. There's no line we don't know.", taunt: ["We know every corner before we see it!", "This is OUR pass!", "Too slow through the sweeper!"], pressed: ["No one reads Usui faster than us...!", "He knows the pass too?! Sayuki, look out!"], overtake: "Sayuki, hold on!", overtaken: "That line was... perfect.", win: "Nobody beats Impact Blue on Usui!", lose: "Incredible... you read our pass better than we did." } },
 
     daiki: { id: "daiki", name: "DAIKI NINOMIYA", car: "SILVIA S15", carId: "s15", carColor: "#ff8c1a", difficulty: 4, aggression: 84, cornering: 88, speed: 180, reward: 9000, course: "myogi", style: {}, description: "The orange S15. Fearless, flashy, and quick through every apex.", dialogue: { start: "Orange S15, coming through. Try to keep up.", taunt: ["Too easy!", "You call that a drift?", "Street spec rules!"], pressed: ["Wait, what?! He's faster?!", "No no no, not like this!"], overtake: "Later!", overtaken: "Okay... that was actually sick.", win: "Told you. Too easy.", lose: "Alright, respect. That was clean." } },
 
@@ -289,7 +289,7 @@
 
     tsuyoshi: { id: "tsuyoshi", name: "TSUYOSHI", car: "CELICA GT-FOUR", carId: "celica", carColor: "#3c6e4f", difficulty: 4, aggression: 80, cornering: 90, speed: 184, reward: 8500, course: "akina", seasonal: "winter", style: { snowAce: true }, description: "A quiet rally driver who only shows up when it snows. AWD, snow tires, no fear.", dialogue: { start: "Snow? Perfect. This is the only setup my GT-Four was built for.", taunt: ["You're driving on ice with summer tires.", "Snow is just another surface to me."], pressed: ["An Eight-Six, this fast, on snow...?!", "He doesn't lift. Not even in the white stuff!"], overtake: "AWD grip — watch and learn.", overtaken: "...Beautiful car control.", win: "Come back when it snows again.", lose: "On dry roads I'd win. On snow, you were better. Take the win." } },
 
-    takumi: { id: "takumi", name: "TAKUMI FUJIWARA", car: "TRUENO AE86 — CARBON HOOD", carId: "takumi86", carColor: "#f2f2ee", difficulty: 6, aggression: 70, cornering: 99, speed: 200, reward: 25000, course: "akina", secret: true, style: { perfect: true }, description: "The ghost of Akina. Carbon hood, stripped weight, 11,000 RPM. He doesn't talk much. He doesn't need to.", dialogue: { start: "...", taunt: ["...", "...The water truck comes first.", "...I don't lose on this downhill."], pressed: ["...You're fast.", "...Who taught you to drive?", "...The gutter. I dropped a tire into the gutter."], overtake: "...", overtaken: "...Nice pass.", win: "...One more time.", lose: "...You beat the Eight-Six. Not many have." } },
+    takumi: { id: "takumi", name: "TAKUMI FUJIWARA", car: "TRUENO AE86 — CARBON HOOD", carId: "takumi86", carColor: "#f2f2ee", difficulty: 6, aggression: 70, cornering: 99, speed: 200, reward: 25000, course: "akina", secret: true, style: { perfect: true, chaser: true }, description: "The ghost of Akina. Carbon hood, stripped weight, 11,000 RPM. He doesn't talk much. He doesn't need to.", dialogue: { start: "...", taunt: ["...", "...The water truck comes first.", "...I don't lose on this downhill."], pressed: ["...You're fast.", "...Who taught you to drive?", "...The gutter. I dropped a tire into the gutter."], overtake: "...", overtaken: "...Nice pass.", win: "...One more time.", lose: "...You beat the Eight-Six. Not many have." } },
 
     bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. The Impreza is yours." } }
   };
@@ -3736,6 +3736,18 @@
     race.tireMarks = [];
     race.screams = [];
     race.screamCooldown = 0;
+    race.rivalState = "cruise";
+    race.rivalStateTimer = 0;
+    race.rivalOvertakeTimer = 0;
+    race.rivalOvertakeCooldown = 3;
+    race.rivalOvertakeSide = 1;
+    race.rivalBlockTimer = 0;
+    race.rivalBlockSide = 1;
+    race.rivalMistakeTimer = 0;
+    race.rivalMistakeCooldown = 6;
+    race.rivalContactTimer = 0;
+    race.playerSpeedAvg = 0;
+    race.rivalFinalSaid = false;
     race.weather = chooseWeather();
     race.weatherParticles = [];
     race.rainChecked = false;
@@ -4280,7 +4292,8 @@
       return;
     }
 
-    const push = 2.6 * dt;
+    const latDiff = Math.abs(race.lateral - race.rivalLateral);
+    const push = 2.6 * dt * clamp(1.3 - latDiff, 0.25, 1);
     if (race.lateral <= race.rivalLateral) {
       race.lateral -= push;
       race.rivalLateral += push * 0.7;
@@ -4289,13 +4302,22 @@
       race.rivalLateral -= push * 0.7;
     }
 
+    const closing = Math.max(0, gap < 0 ? race.speed - race.rivalSpeed : race.rivalSpeed - race.speed);
+    const penalty = 5 + closing * 0.16;
     if (gap < 0) {
-      race.speed = Math.max(0, race.speed - 16 * dt);
+      race.speed = Math.max(0, race.speed - penalty * dt);
     } else {
-      race.rivalSpeed = Math.max(0, race.rivalSpeed - 16 * dt);
+      race.rivalSpeed = Math.max(0, race.rivalSpeed - penalty * dt);
     }
 
     race.shake = Math.max(race.shake, 1.6);
+    race.rivalContactTimer = 1.6;
+
+    const contactRival = currentRival();
+    if (race.dialogTimer <= 0 && race.dialogCooldown <= 0 && contactRival.dialogue?.taunt?.length) {
+      sayRival(pickLine(contactRival.dialogue.taunt), 2.2);
+      race.dialogCooldown = random(5, 8);
+    }
 
     spawnContactSparks(race.distance, race.lateral, race.rivalDistance, race.rivalLateral, 0.55, 2);
   }
@@ -4847,6 +4869,7 @@
   function updateRivalDialogue(dt, gap) {
     const rival = currentRival();
     const pack = rival.dialogue || {};
+    const courseLength = currentCourse().length || 1500;
 
     if (race.dialogTimer > 0) {
       race.dialogTimer -= dt;
@@ -4864,6 +4887,7 @@
     }
 
     race.prevGapSign = sign;
+
     if (race.dialogTimer > 0) return;
 
     race.dialogCooldown -= dt;
@@ -4875,6 +4899,13 @@
       line = pickLine(pack.taunt);
     } else if (gap > 70 && pack.pressed?.length) {
       line = pickLine(pack.pressed);
+    } else if (!race.rivalFinalSaid && race.distance > courseLength * 0.7 && race.mode !== "endless") {
+      race.rivalFinalSaid = true;
+      race.dialogCooldown = random(8, 12);
+      if (pack.taunt?.length) sayRival(pickLine(pack.taunt), 2.4);
+      return;
+    } else if (gap > -14 && gap < -3 && pack.taunt?.length && Math.random() < 0.35) {
+      line = pickLine(pack.taunt);
     } else if (Math.random() < 0.22) {
       line = pickLine(SEASON_LINES[currentSeason()]);
     } else if (race.elapsed > 15 && Math.random() < 0.3) {
@@ -4911,18 +4942,37 @@
     const gap = race.distance - race.rivalDistance;
     const aiGrip = (1.0 + cornering * 0.62) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
 
-    // Smoothed curvature at the rival's own position drives hairpin
-    // behavior: clean apex line, no pacing wobble, tail-out drift.
     race.rivalSmCurv = lerp(race.rivalSmCurv || 0, getTrackCurvature(race.rivalDistance), clamp(dt * 8, 0, 1));
     const inHairpin = Math.abs(race.rivalSmCurv) > 0.032;
+    const straightAhead = Math.abs(getTrackCurvature(race.rivalDistance + 25)) < 0.012 && Math.abs(getTrackCurvature(race.rivalDistance + 45)) < 0.018;
 
-    // Corner-speed model: for each point ahead, compute the corner speed
-    // physics allows there, then back-calculate the speed the rival can
-    // carry NOW and still brake down to it in time. Rivals with high
-    // cornering carry more speed; late brakers dive in deeper.
-    const brakeDecel = style.lateBrake ? 5.8 : 7.6;
+    race.playerSpeedAvg = lerp(race.playerSpeedAvg || race.speed, race.speed, clamp(dt * 1.5, 0, 1));
+    const playerSlowing = race.playerSpeedAvg - race.speed > 6;
+    race.rivalContactTimer = Math.max(0, (race.rivalContactTimer || 0) - dt);
+
+    // ---- BEHAVIORAL STATE MACHINE ----
+    race.rivalStateTimer = (race.rivalStateTimer || 0) + dt;
+    let desired = "cruise";
+    if (race.rivalOvertakeTimer > 0) desired = "overtake";
+    else if (race.rivalAttackTimer > 0) desired = "attack";
+    else if (gap < -55) desired = "pullaway";
+    else if (gap < -8) desired = "defend";
+    else if (gap > 16) desired = "chase";
+    else desired = "battle";
+    if (desired !== race.rivalState && race.rivalStateTimer < 0.7 && desired !== "overtake" && desired !== "attack") {
+      desired = race.rivalState;
+    }
+    if (desired !== race.rivalState) {
+      race.rivalState = desired;
+      race.rivalStateTimer = 0;
+    }
+    const state = race.rivalState;
+
+    // ---- CORNER-SPEED SOLVER (skill-scaled vision and braking) ----
+    const lookaheadMax = (55 + cornering * 40) * (diffSetting === "easy" ? 0.88 : 1);
+    const brakeDecel = ((style.lateBrake ? 6.6 : 5.4) + cornering * 2.4) * (diffSetting === "easy" ? 0.92 : 1);
     let cornerAllowed = effSpeed;
-    for (let d = 4; d <= 90; d += 6) {
+    for (let d = 4; d <= lookaheadMax; d += 6) {
       const k = Math.abs(getTrackCurvature(race.rivalDistance + d));
       if (k <= 0.002) continue;
       let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28);
@@ -4934,31 +4984,72 @@
       cornerAllowed = Math.min(cornerAllowed, vNow);
     }
 
+    // Low-skill rivals make believable mistakes: overdrive an entry, then recover slowly.
+    race.rivalMistakeTimer = Math.max(0, (race.rivalMistakeTimer || 0) - dt);
+    race.rivalMistakeCooldown = Math.max(0, (race.rivalMistakeCooldown || 0) - dt);
+    if (cornering < 0.62 && !style.perfect && race.rivalMistakeCooldown <= 0 && race.rivalMistakeTimer <= 0) {
+      race.rivalMistakeTimer = 1.1;
+      race.rivalMistakeCooldown = random(9, 16) + cornering * 8;
+    }
+    let sluggish = 1;
+    if (race.rivalMistakeTimer > 0) {
+      if (race.rivalMistakeTimer > 0.5) cornerAllowed *= 1.05;
+      else sluggish = 0.7;
+    }
+
     const paceJitter = style.perfect ? 0.3 : 1;
     const paceVariation = inHairpin ? 0 : Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
 
-    let targetSpeed = cornerAllowed;
-    targetSpeed += paceVariation;
+    let targetSpeed = cornerAllowed + paceVariation;
 
+    // Rubber-banding — subtle, capped.
     if (gap > 20) {
       const catchUp = clamp(gap / 500, 0, 1);
-      targetSpeed *= 1 + catchUp * aggression * 0.17;
+      targetSpeed *= 1 + catchUp * aggression * 0.10;
     }
-    if (gap < -180) targetSpeed *= 0.97;
-    if (race.elapsed > 20 && gap > 40) {
-      targetSpeed *= 1 + Math.min(0.10, (gap - 40) / 800);
+    if (state === "pullaway") targetSpeed *= 0.97;
+    if (race.elapsed > 20 && gap > 60) {
+      targetSpeed *= 1 + Math.min(0.06, (gap - 60) / 900);
     }
+    if (style.chaser && gap > 8 && !inHairpin) targetSpeed *= 1.04;
+    if (style.tandem && gap > 2 && gap < 16) targetSpeed *= 1.02;
 
-    race.rivalAttackCooldown -= dt;
-    if (race.rivalAttackCooldown <= 0 && difficulty >= 2 && gap > -100 && Math.abs(gap) < 500) {
+    // ---- ATTACKS: a decision, not a dice roll ----
+    race.rivalAttackTimer = Math.max(0, (race.rivalAttackTimer || 0) - dt);
+    race.rivalAttackCooldown = Math.max(0, (race.rivalAttackCooldown || 0) - dt);
+    const attackWindow = straightAhead && Math.abs(gap) < 24;
+    if (
+      race.rivalAttackCooldown <= 0 &&
+      race.rivalAttackTimer <= 0 &&
+      race.rivalContactTimer <= 0 &&
+      difficulty >= 2 &&
+      Math.abs(gap) < 120 &&
+      (attackWindow || (playerSlowing && Math.abs(gap) < 34 && gap > -60))
+    ) {
       race.rivalAttackTimer = random(1.3, 2.6) + difficulty * 0.18;
-      race.rivalAttackCooldown = random(5.5, 9.0) - aggression * 2.5;
+      race.rivalAttackCooldown = (random(5.5, 9.0) - aggression * 2.5) * (style.pressure ? 0.72 : 1);
+      if (race.dialogTimer <= 0 && Math.random() < 0.4 && rival.dialogue?.taunt) {
+        sayRival(pickLine(rival.dialogue.taunt), 2);
+      }
     }
+    if (race.rivalAttackTimer > 0) targetSpeed *= 1 + aggression * 0.15;
 
-    if (race.rivalAttackTimer > 0) {
-      race.rivalAttackTimer -= dt;
-      targetSpeed *= 1 + aggression * 0.17;
+    // ---- OVERTAKES: check the road, pick a side, commit ----
+    race.rivalOvertakeTimer = Math.max(0, (race.rivalOvertakeTimer || 0) - dt);
+    race.rivalOvertakeCooldown = Math.max(0, (race.rivalOvertakeCooldown || 0) - dt);
+    if (
+      race.rivalOvertakeCooldown <= 0 &&
+      race.rivalOvertakeTimer <= 0 &&
+      race.rivalContactTimer <= 0 &&
+      gap > 4 && gap < 34 &&
+      (straightAhead || (cornering > 0.82 && !inHairpin)) &&
+      (difficulty >= 3 || aggression > 0.55)
+    ) {
+      race.rivalOvertakeTimer = random(1.6, 2.8);
+      race.rivalOvertakeCooldown = random(4.5, 8.5) - aggression * 2;
+      race.rivalOvertakeSide = race.lateral >= 0 ? -1 : 1;
     }
+    if (state === "overtake" && gap < -2) race.rivalOvertakeTimer = 0;
 
     // Kai's signature Irohazaka jump — held for the decisive zone.
     if (rival.jump) {
@@ -4981,7 +5072,7 @@
 
     targetSpeed = Math.min(effSpeed * 1.12, Math.max(0, targetSpeed));
 
-    const aiAcceleration = 27 + difficulty * 9;
+    const aiAcceleration = (27 + difficulty * 9) * sluggish;
     const aiBraking = 30 + difficulty * 13;
     const difference = targetSpeed - race.rivalSpeed;
 
@@ -4991,7 +5082,8 @@
       race.rivalSpeed -= Math.min(-difference, aiBraking * dt);
     }
 
-    const curvatureAhead = getTrackCurvature(race.rivalDistance + race.rivalSpeed * 0.4);
+    // ---- RACING LINE ----
+    const curvatureAhead = getTrackCurvature(race.rivalDistance + Math.min(90, 25 + race.rivalSpeed * 0.28));
     const mastery = rival.lineMastery ? 1 : 0;
 
     let lineTarget = clamp(
@@ -5000,7 +5092,6 @@
       1.3 + mastery * 0.3
     );
 
-    // Hairpins: commit to the inside apex line instead of wobbling wide.
     if (inHairpin) {
       lineTarget = clamp(
         race.rivalSmCurv * (300 + mastery * 150 + cornering * 90),
@@ -5009,14 +5100,31 @@
       );
     }
 
-    const playerBehind = gap < -8 && gap > -75;
-    const playerAhead = gap > 0 && gap < 120;
+    // Defend: committed blocks on straights, apex priority in corners,
+    // and a clean line when the player is simply much faster.
+    race.rivalBlockTimer = Math.max(0, (race.rivalBlockTimer || 0) - dt);
+    const playerMuchFaster = race.speed - race.rivalSpeed > 26;
+    if (state === "defend" && !inHairpin && !playerMuchFaster) {
+      if (race.rivalBlockTimer <= 0) {
+        race.rivalBlockTimer = random(1.0, 1.8);
+        race.rivalBlockSide = Math.sign(race.lateral - race.rivalLateral || 1);
+      }
+      lineTarget = clamp(race.rivalBlockSide * (0.9 + aggression * 0.6), -1.5, 1.5);
+    }
 
-    if (playerBehind) {
-      const blockBias = 0.25 + aggression * 0.5;
-      lineTarget = clamp(race.lateral + Math.sign(race.rivalLateral - race.lateral || 1) * blockBias, -1.5, 1.5);
-    } else if (playerAhead && difficulty >= 2) {
-      lineTarget = race.lateral > 0 ? -1.2 : 1.2;
+    if (state === "overtake") {
+      lineTarget = clamp(race.lateral + (race.rivalOvertakeSide || 1) * 2.1, -1.5, 1.5);
+    }
+
+    if (style.tandem && gap > 2 && gap < 16 && !inHairpin) {
+      lineTarget = clamp(race.lateral * 0.7, -1.4, 1.4);
+    }
+
+    // Collision awareness: ease away when running alongside.
+    const latGap = race.rivalLateral - race.lateral;
+    if (Math.abs(gap) < 8 && Math.abs(latGap) < 1.7) {
+      const urgency = (1.7 - Math.abs(latGap)) / 1.7;
+      lineTarget += Math.sign(latGap || 1) * urgency * (0.35 + cornering * 0.45);
     }
 
     race.rivalLine = lerp(race.rivalLine, lineTarget, clamp(dt * (1.1 + mastery * 1.4), 0, 1));
@@ -5029,11 +5137,11 @@
       race.rivalSpeed = Math.min(race.rivalSpeed * (1 + 0.05 * dt), effSpeed * 1.12);
     }
 
-    // Drift pose through hairpins — tail slides toward the outside, nose
-    // rotated into the corner (same visual language as the player's drift).
+    // Drift pose — angle scaled by real corner severity, never on overtakes.
     const wantRivalDrift = inHairpin && race.rivalSpeed > 42;
     race.rivalDriftBlend = clamp((race.rivalDriftBlend || 0) + (wantRivalDrift ? 1 : -1) * dt * 3.4, 0, 1);
-    const rivalDriftHeading = Math.sign(race.rivalSmCurv) * (0.24 + cornering * 0.2) * race.rivalDriftBlend;
+    const driftSeverity = clamp(Math.abs(race.rivalSmCurv) / 0.05, 0.35, 1.1);
+    const rivalDriftHeading = Math.sign(race.rivalSmCurv) * (0.24 + cornering * 0.2) * driftSeverity * race.rivalDriftBlend;
     race.rivalHeading = lerp(race.rivalHeading || 0, rivalDriftHeading, clamp(dt * 6, 0, 1));
 
     race.rivalDistance += race.rivalSpeed * KMH_TO_MPS * dt;

@@ -2331,7 +2331,7 @@
       card.innerHTML = `
         <h3>★ BOSS BATTLES</h3>
         <p>${allBossesDown
-          ? "All three bosses are back at full power — they never brake, they mirror your pace, and their machines match yours plus 15%. Beat them all again if you can."
+          ? "All three bosses are back at full power — they never brake, they race you at equal power, they speed up when they fall behind, and they back off if you break away. Beat them all again if you can."
           : "The bosses you've put away. They never stop running the mountain — race any of them, anytime. Beat all three and they return at full power."}</p>
         ${rows}`;
       card.querySelectorAll(".boss-race").forEach(btn => {
@@ -3549,6 +3549,32 @@
     happogahara: { hairpinRadius: 23, straights: [200, 235, 165, 255, 205, 175, 225], sweepRadius: 115, sweepAngles: [0.50, -0.36, 0.44, -0.40], sweepEvery: 1 },
     tsubaki: { segments: [["S", 95], ["T", 0.55, 85], ["S", 75], ["T", -0.60, 78], ["S", 88], ["T", 2.50, 20], ["S", 42], ["T", 0.50, 92], ["S", 68], ["T", -0.55, 84], ["S", 92], ["T", -2.45, 21], ["S", 55], ["T", 0.62, 76], ["S", 80], ["T", -0.48, 98], ["S", 60], ["T", 0.58, 80], ["S", 70], ["T", -0.65, 72], ["S", 85], ["T", 0.46, 100], ["S", 48], ["T", -0.52, 88]] }
   };
+
+  // How twisty a course is, 0 (flat-out speed course) to ~1.5+ (hairpin city).
+  // Sharp turns weigh far more than fast sweepers. Used to rein in AI corner
+  // speed on courses like Irohazaka where full-pace AI is unmatchable.
+  const TWIST_OVERRIDE = { shomaru: 0.5, happogahara: 0.28 };
+  const twistCache = new Map();
+  function courseTwistFactor(courseId) {
+    if (twistCache.has(courseId)) return twistCache.get(courseId);
+    let twist = 0.25;
+    const settings = TRACK_SETTINGS[courseId];
+    if (TWIST_OVERRIDE[courseId] !== undefined) {
+      twist = TWIST_OVERRIDE[courseId];
+    } else if (settings?.segments) {
+      let weighted = 0;
+      let total = 0;
+      settings.segments.forEach(seg => {
+        const len = seg[0] === "T" ? seg[2] : seg[1];
+        const angle = seg[0] === "T" ? Math.abs(seg[1]) : 0;
+        weighted += angle * angle * len;
+        total += len;
+      });
+      if (total > 0) twist = weighted / total;
+    }
+    twistCache.set(courseId, twist);
+    return twist;
+  }
 
   function buildTrackPoints(settings, targetLength) {
     const points = [{ x: 0, y: 0, s: 0 }];
@@ -5019,11 +5045,13 @@
     const diffMul = diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.05 : 1;
     const bossRush = race.bossRush && ["takumi", "bunta", "shinji"].includes(rival.id);
     const apexAce = rival.id === "shinji" || bossRush;
+    const playerUp = upgradesFor(data.selectedCar);
+    const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
     let effSpeed = rival.speed * tierSpeed * ngMul * diffMul;
     if (apexAce) {
-      const playerUp = upgradesFor(data.selectedCar);
-      const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
-      effSpeed = Math.max(effSpeed, playerMax * 1.15 * diffMul);
+      effSpeed = Math.max(effSpeed, playerMax * diffMul);
+    } else {
+      effSpeed = Math.min(effSpeed, playerMax * 0.85 * diffMul);
     }
     const aggression = clamp((rival.aggression + tierSkill) / 100, 0, 1);
     const cornering = clamp((rival.cornering + tierSkill) / 100, 0, 1);
@@ -5057,11 +5085,14 @@
 
     // Arcade corner floor — the player can hold the throttle through any
     // corner, so rivals carry speed too instead of braking like a simulator.
-    // Better drivers lift less; bosses barely breathe the pedal.
-    let cornerFloor = 0.68 + cornering * 0.22;
+    // Better drivers lift less; bosses barely breathe the pedal. On twisty
+    // courses (hairpin-heavy like Irohazaka) every rival backs off — full
+    // pace there is unmatchable and unfair.
+    const twistMul = clamp(1 / (1 + courseTwistFactor(currentCourse().id) * 1.1), 0.6, 1);
+    let cornerFloor = (0.68 + cornering * 0.22) * twistMul;
     if (style.perfect) cornerFloor += 0.05;
     if (style.cornerKing) cornerFloor += 0.06;
-    if (apexAce) cornerFloor = 1.0;
+    if (apexAce) cornerFloor = 0.93 * Math.max(twistMul, 0.85);
     cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
 
     const paceJitter = style.perfect ? 0.3 : 1;
@@ -5109,18 +5140,40 @@
       }
     }
 
-    // Apex ace mirror: when the player is ahead, copy their pace and line to
-    // glue himself to their tail. He keeps pace with whatever you drive.
+    // Apex ace rubber-band: equal pace wheel to wheel, speeds up as he falls
+    // behind, but if he's way too far back (~200 m) he backs off and waits
+    // until the player is within ~60 m again. When HE is the one ahead, the
+    // bigger his lead, the more he eases off — the player can always get
+    // back into the fight, and the battle swings both ways.
     let chaserCap = effSpeed * 1.12;
-    if (apexAce && gap > 0 && gap < 260) {
-      targetSpeed = Math.max(targetSpeed, race.speed + 1.5);
-      chaserCap = Math.max(chaserCap, race.speed + 2);
+    if (apexAce) {
+      if (gap > 200) {
+        targetSpeed = Math.min(targetSpeed, Math.max(60, race.speed * 0.82));
+      } else if (gap > 0) {
+        const chase = clamp(gap / 200, 0, 1);
+        const chaseSpeed = race.speed * (1 + chase * 0.15) + 2;
+        targetSpeed = Math.max(targetSpeed, chaseSpeed);
+        chaserCap = Math.max(chaserCap, chaseSpeed + 2);
+      } else if (race.elapsed > 8) {
+        const lead = clamp(-gap / 200, 0, 1);
+        targetSpeed = Math.min(targetSpeed, Math.max(60, race.rivalSpeed * (1 - lead * 0.3) - lead * 8));
+      }
+    }
+
+    // Corner discipline: in a corner a rival can only hold or lose speed,
+    // never gain it — and a rival AHEAD of you bleeds extra pace there, so
+    // corners are where the player gets the pass done, not where the AI
+    // mysteriously accelerates away.
+    const rivalCorner = Math.abs(race.rivalSmCurv || 0);
+    if (rivalCorner > 0.015) {
+      const leadTax = gap < 0 ? clamp(-gap / 150, 0, 1) * 0.15 : 0;
+      targetSpeed = Math.min(targetSpeed, Math.max(race.rivalSpeed * (1 - leadTax), 30));
     }
 
     targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
 
-    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 1.15 : 1);
-    const aiBraking = (30 + difficulty * 13) * (apexAce ? 1.15 : 1);
+    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 0.55 : 1);
+    const aiBraking = 30 + difficulty * 13;
     const difference = targetSpeed - race.rivalSpeed;
 
     if (difference > 0) {

@@ -3622,6 +3622,10 @@
     };
   }
 
+  function viewDistance() {
+    return race.mode === "2p" && raceView === "right" ? race.p2.distance : race.distance;
+  }
+
   // ---------------------------------------------------------
   // WEATHER + TIME OF DAY (+ season ambience, mid-race rain)
   // ---------------------------------------------------------
@@ -5087,7 +5091,7 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    const textureOffset = (race.distance * PIXELS_PER_METER * 0.65) % 65;
+    const textureOffset = (viewDistance() * PIXELS_PER_METER * 0.65) % 65;
     ctx.fillStyle = "rgba(0,0,0,.13)";
     for (let y = -65 + textureOffset; y < H + 65; y += 65) {
       ctx.fillRect(0, y, W, 2);
@@ -5120,8 +5124,9 @@
     const isSpring = season === "spring";
     const course = currentCourse();
 
-    const start = Math.max(0, race.distance - 35);
-    const end = race.distance + 65;
+    const baseDistance = viewDistance();
+    const start = Math.max(0, baseDistance - 35);
+    const end = baseDistance + 65;
     const step = 1.5;
 
     const left = [];
@@ -5241,7 +5246,7 @@
     ctx.strokeStyle = isSnow ? "#8a8f96" : "#e8dca9";
     ctx.lineWidth = 2.5;
     ctx.setLineDash([24, 24]);
-    ctx.lineDashOffset = -((race.distance * PIXELS_PER_METER) % 48);
+    ctx.lineDashOffset = -((baseDistance * PIXELS_PER_METER) % 48);
     ctx.beginPath();
     center.forEach((p, i) => {
       if (i === 0) ctx.moveTo(p.x, p.y);
@@ -5474,8 +5479,9 @@
 
   function drawScenery() {
     const camera = getCamera();
-    const start = Math.max(0, race.distance - 40);
-    const end = race.distance + 95;
+    const baseDistance = viewDistance();
+    const start = Math.max(0, baseDistance - 40);
+    const end = baseDistance + 95;
     const highGraphics = gfxLevel() >= 1;
 
     if (highGraphics) {

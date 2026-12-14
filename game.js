@@ -1596,7 +1596,8 @@
   }
 
   const CAR_PHOTO_BASES = ["img/cars/", "https://cdn.jsdelivr.net/gh/wwgv9vc64b-cell/touge-legends@fe18812ce6e03d99ca414949d031dcde4d86a5f3/img/cars/"];
-  const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo" };
+  const RIVAL_PHOTO = { todo: "ek9-todo", smiley: "ek9-todo", shinji: "shinji-levin" };
+  const RIVAL_TOP = { shinji: "shinji-levin" };
   const carPhotoState = new Map();
 
   function setCarPortrait(img, model, color) {
@@ -6036,7 +6037,7 @@
           camera.fx * rivalPosition.tx + camera.fy * rivalPosition.ty
         );
         if (rivalScreen.x > -100 && rivalScreen.x < W + 100 && rivalScreen.y > -110 && rivalScreen.y < H + 110) {
-          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: rival.carId, color: rival.carColor, angle: relativeAngle + (race.rivalHeading || 0) * 0.85, isPlayer: false, jump: race.rivalJumpTimer > 0 });
+          cars.push({ x: rivalScreen.x, y: rivalScreen.y + (race.rivalJumpTimer > 0 ? -34 : 0), model: RIVAL_TOP[rival.id] || rival.carId, color: rival.carColor, angle: relativeAngle + (race.rivalHeading || 0) * 0.85, isPlayer: false, jump: race.rivalJumpTimer > 0 });
         }
       }
     }

@@ -6561,6 +6561,16 @@ border-radius: 0;
 
   function drawProp(x, y, size, kind, seed) {
     if (kind === "rock") {
+      const sprite = getEnvTreeImage("rock");
+      if (sprite && sprite.width) {
+        ctx.fillStyle = "rgba(0,0,0,.22)";
+        ctx.beginPath();
+        ctx.ellipse(x + size * 0.3, y + size * 0.3, size, size * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const d2 = size * 2.6;
+        ctx.drawImage(sprite, x - d2 / 2, y - d2 / 2, d2, d2);
+        return;
+      }
       ctx.fillStyle = "rgba(0,0,0,.22)";
       ctx.beginPath();
       ctx.ellipse(x + size * 0.3, y + size * 0.3, size, size * 0.7, 0, 0, Math.PI * 2);

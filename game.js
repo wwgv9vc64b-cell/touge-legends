@@ -7266,9 +7266,14 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.0";
-  const BUILD_TAG = "v" + GAME_VERSION + " FLEET COMPLETE";
+  const GAME_VERSION = "1.1";
+  const BUILD_TAG = "v" + GAME_VERSION + " CLOUD SAVES";
+  const CLOUD_DB_URL = "";
   const RELEASES = [
+    { version: "1.1", date: "2026-12-14", name: "CLOUD SAVES", items: [
+      "Cloud sync: upload your save with a code, download it on any PC (Settings → Save Data)",
+      "Same progress at home, at school, on any computer"
+    ] },
     { version: "1.0", date: "2026-12-13", name: "FLEET COMPLETE", items: [
       "Full career: 7 mountain passes, 18 rivals, story intros, badges, medals, New Game+",
       "17 cars with upgrades, paint shop and dealership",

@@ -227,8 +227,9 @@
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#24282e", model: "evo3", unlockRival: "sudo", repRequired: 35000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
     evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, fourage: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
-    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 0, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." }
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 300000, secret: true, noTurbo: true, fourage: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 350000, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
+    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "SHINJI'S LEVIN", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 400000, secret: true, noTurbo: true, fourage: true, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
   };
 
   // ---------------------------------------------------------
@@ -292,8 +293,8 @@
 
     takumi: { id: "takumi", name: "TAKUMI FUJIWARA", car: "TRUENO AE86 — CARBON HOOD", carId: "takumi86", carColor: "#f2f2ee", difficulty: 6, aggression: 70, cornering: 99, speed: 200, reward: 25000, course: "akina", secret: true, style: { perfect: true }, description: "The ghost of Akina. Carbon hood, stripped weight, 11,000 RPM. He doesn't talk much. He doesn't need to.", dialogue: { start: "...", taunt: ["...", "...The water truck comes first.", "...I don't lose on this downhill."], pressed: ["...You're fast.", "...Who taught you to drive?", "...The gutter. I dropped a tire into the gutter."], overtake: "...", overtaken: "...Nice pass.", win: "...One more time.", lose: "...You beat the Eight-Six. Not many have." } },
 
-    bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. The Impreza is yours." } },
-    shinji: { id: "shinji", name: "SHINJI INUI", car: "COROLLA LEVIN AE86", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 8, aggression: 58, cornering: 99, speed: 219, reward: 100000, course: "tsubaki", secret: true, style: { perfect: true, chaser: true }, description: "Kanagawa's silent ace. A quiet kid in a white Levin who has never lost a race. He doesn't chase you. He waits for you to make the mistake.", dialogue: { start: "I'm Shinji. I don't talk much. I drive.", taunt: ["You're slowing down.", "My line is better.", "Is that everything?"], pressed: ["...This is fun.", "You're better than the others.", "I won't lose. Not here."], overtake: "Too slow.", overtaken: "...Fast.", win: "I never lose. That's all.", lose: "...So this is losing. ...It's not bad." } }
+    bunta: { id: "bunta", name: "BUNTA FUJIWARA", car: "IMPREZA 22B STi", carId: "b22b", carColor: "#2b4c9b", difficulty: 7, aggression: 85, cornering: 99, speed: 215, reward: 50000, course: "akina", secret: true, style: { perfect: true, lateBrake: true }, description: "The man who built the ghost. His blue 22B is the fastest thing Akina has ever seen. Nobody has beaten it. Yet.", dialogue: { start: "Let's see what you've learned, kid.", taunt: ["This is cigarette-break pace.", "You're tensing up. Loosen your grip.", "That's all?", "Faster. Come on."], pressed: ["Oh?", "Not bad... not bad at all.", "So the kid taught you something."], overtake: "Hmph.", overtaken: "There it is.", win: "Go home. Practice more.", lose: "...I haven't driven that hard in years. If you want the 22B, earn the rep and buy it. It's in the dealer." } },
+    shinji: { id: "shinji", name: "SHINJI INUI", car: "COROLLA LEVIN AE86", carId: "ae86-levin", carColor: "#eeeeea", difficulty: 8, aggression: 58, cornering: 99, speed: 190, reward: 100000, course: "tsubaki", secret: true, style: { perfect: true, chaser: true, cornerKing: true }, description: "Kanagawa's silent ace. A quiet kid in a white Levin that is nothing special — he is. He doesn't brake for corners. He waits for you to make the mistake.", dialogue: { start: "I'm Shinji. I don't talk much. I drive.", taunt: ["You're slowing down.", "My line is better.", "Is that everything?"], pressed: ["...This is fun.", "You're better than the others.", "I won't lose. Not here."], overtake: "Too slow.", overtaken: "...Fast.", win: "I never lose. That's all.", lose: "...So this is losing. ...It's not bad." } }
   };
 
   // Season-flavored chatter (original lines, any rival).
@@ -1216,6 +1217,11 @@
     return car.price;
   }
 
+  function carPriceText(car) {
+    if (car.price === 0 && car.repRequired > 0) return repText(car.repRequired);
+    return moneyText(dealerPrice(car));
+  }
+
   function medalCount() {
     let n = 0;
     Object.values(data.medals).forEach(m => {
@@ -1565,7 +1571,7 @@
     const gridName =
       model === "ae86" ? "ae86" :
       model === "takumi86" ? "takumi86" :
-      (model === "ae85" || model === "ae86-levin") ? "levin" :
+      (model === "ae85" || model === "ae86-levin" || model === "shinji-levin") ? "levin" :
       (model === "ek9" || model === "eg6") ? "hatch" :
       (model === "fc3s" || model === "sw20") ? "low" :
       model === "fd3s" ? "fd" :
@@ -2474,7 +2480,7 @@
       .sort((a, b) => b.pwr - a.pwr)
       .forEach(({ car, pwr }) => {
         const owned = ownsCar(car.id);
-        const label = owned ? "OWNED" : carUnlockedForPurchase(car) ? moneyText(dealerPrice(car)) : "LOCKED";
+        const label = owned ? "OWNED" : carUnlockedForPurchase(car) ? carPriceText(car) : "LOCKED";
         const row = document.createElement("div");
         row.className = "compare-row";
         row.innerHTML = `<div class="compare-name"><span>${car.shortName}</span><em>PWR ${pwr} · ${label}</em></div>`;
@@ -2548,6 +2554,7 @@
     if (existing) existing.remove();
     const price = dealerPrice(car);
     const repCost = car.repRequired || 0;
+    const repOnly = car.price === 0 && repCost > 0;
     const moneyAfter = data.money - price;
     const repAfter = Math.max(0, data.totalDriftPoints - repCost);
     const overlay = document.createElement("div");
@@ -2557,9 +2564,9 @@
       <div class="buy-modal">
         <h3>BUY ${car.shortName}?</h3>
         <div class="buy-modal-rows">
-          <div><span>PRICE</span><strong>${moneyText(price)}</strong></div>
-          ${repCost > 0 ? `<div><span>REP COST</span><strong>${repText(repCost)}</strong></div>` : ""}
-          <div><span>MONEY AFTER</span><strong class="${moneyAfter < 0 ? "bad" : "good"}">${moneyText(moneyAfter)}</strong></div>
+          <div><span>PRICE</span><strong>${repOnly ? repText(repCost) : moneyText(price)}</strong></div>
+          ${!repOnly && repCost > 0 ? `<div><span>REP COST</span><strong>${repText(repCost)}</strong></div>` : ""}
+          ${repOnly ? "" : `<div><span>MONEY AFTER</span><strong class="${moneyAfter < 0 ? "bad" : "good"}">${moneyText(moneyAfter)}</strong></div>`}
           ${repCost > 0 ? `<div><span>REP AFTER</span><strong class="${repAfter === 0 ? "bad" : ""}">${repText(repAfter)}</strong></div>` : ""}
         </div>
         <p class="buy-modal-note">${car.description}</p>
@@ -2672,7 +2679,7 @@
           status.textContent = selected ? "SELECTED" : "OWNED";
         } else if (purchasable) {
           const discount = dealerFeatured()?.id === car.id;
-          status.textContent = moneyText(dealerPrice(car)) + (discount ? " · DEALER SPECIAL -30%" : "");
+          status.textContent = carPriceText(car) + (discount ? " · DEALER SPECIAL -30%" : "");
         } else {
           status.className = "lock-tag";
           const rivalName = RIVALS[car.unlockRival]?.name || "its rival";
@@ -2773,7 +2780,7 @@
     if ($("detail-desc")) $("detail-desc").textContent = shownCar.description;
     if ($("car-price")) {
       const priceEl = $("car-price");
-      priceEl.textContent = ownsCar(shownCar.id) ? "OWNED" : (carUnlockedForPurchase(shownCar) ? moneyText(dealerPrice(shownCar)) : moneyText(dealerPrice(shownCar)) + " — LOCKED");
+      priceEl.textContent = ownsCar(shownCar.id) ? "OWNED" : (carUnlockedForPurchase(shownCar) ? carPriceText(shownCar) : carPriceText(shownCar) + " — LOCKED");
       let buyBtn = $("car-buy-btn");
       if (!buyBtn) {
         buyBtn = document.createElement("button");
@@ -2808,7 +2815,7 @@
         ${chartRow("DRIFT", shownCar.drift, 100)}
       </div>
       <div class="car-req-box">
-        PRICE <strong>${moneyText(dealerPrice(shownCar))}</strong><br>
+        PRICE <strong>${carPriceText(shownCar)}</strong><br>
         REQUIREMENTS: ${reqBits.length ? reqBits.join(" · ") : "NONE — BUY ANYTIME"}<br>
         YOU HAVE <strong>${moneyText(data.money)}</strong> · <strong>${repText(data.totalDriftPoints)}</strong>
       </div>`;
@@ -4980,7 +4987,7 @@
     const difficulty = rival.difficulty;
 
     const gap = race.distance - race.rivalDistance;
-    const aiGrip = (1.0 + cornering * 0.62) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
+    const aiGrip = (1.0 + cornering * 0.62) * (style.cornerKing ? 1.13 : 1) * (diffSetting === "easy" ? 0.93 : diffSetting === "hard" ? 1.04 : 1);
 
     // Smoothed curvature at the rival's own position drives hairpin
     // behavior: clean apex line, no pacing wobble, tail-out drift.
@@ -4996,8 +5003,8 @@
     for (let d = 4; d <= 90; d += 6) {
       const k = Math.abs(getTrackCurvature(race.rivalDistance + d));
       if (k <= 0.002) continue;
-      let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28);
-      if (k > 0.035) cs *= 1 + cornering * 0.10;
+      let cs = Math.sqrt((9.81 * aiGrip) / k) * 3.6 * (1 + cornering * 0.28 + (style.cornerKing ? 0.15 : 0));
+      if (k > 0.035) cs *= 1 + cornering * 0.10 + (style.cornerKing ? 0.14 : 0);
       if (style.lateBrake) cs *= 1.06;
       if (style.snowAce && currentSeason() === "winter") cs *= 1.08;
       cs *= diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.03 : 1;
@@ -5064,19 +5071,20 @@
 
     const curvatureAhead = getTrackCurvature(race.rivalDistance + race.rivalSpeed * 0.4);
     const mastery = rival.lineMastery ? 1 : 0;
+    const apexMaster = style.cornerKing ? 1 : 0;
 
     let lineTarget = clamp(
-      curvatureAhead * (260 + mastery * 140),
-      -1.3 - mastery * 0.3,
-      1.3 + mastery * 0.3
+      curvatureAhead * (260 + mastery * 140 + apexMaster * 70),
+      -1.3 - mastery * 0.3 - apexMaster * 0.25,
+      1.3 + mastery * 0.3 + apexMaster * 0.25
     );
 
     // Hairpins: commit to the inside apex line instead of wobbling wide.
     if (inHairpin) {
       lineTarget = clamp(
-        race.rivalSmCurv * (300 + mastery * 150 + cornering * 90),
-        -1.35,
-        1.35
+        race.rivalSmCurv * (300 + mastery * 150 + cornering * 90 + apexMaster * 90),
+        -1.35 - apexMaster * 0.25,
+        1.35 + apexMaster * 0.25
       );
     }
 
@@ -5092,7 +5100,7 @@
 
     race.rivalLine = lerp(race.rivalLine, lineTarget, clamp(dt * (1.1 + mastery * 1.4), 0, 1));
 
-    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2 + (inHairpin ? 0.8 : 0);
+    const laneChangeSpeed = 0.9 + difficulty * 0.22 + mastery * 1.2 + apexMaster * 1.0 + (inHairpin ? 0.8 : 0);
     race.rivalLateral = lerp(race.rivalLateral, race.rivalLine, clamp(dt * laneChangeSpeed, 0, 1));
     race.rivalLateral = clamp(race.rivalLateral, -1.6, 1.6);
 
@@ -5702,7 +5710,7 @@
 
   function drawCarBody(model) {
     ctx.beginPath();
-    if (model === "ae86" || model === "ae85" || model === "ae86-levin" || model === "takumi86") {
+    if (model === "ae86" || model === "ae85" || model === "ae86-levin" || model === "takumi86" || model === "shinji-levin") {
       ctx.moveTo(-13, -37);
       ctx.lineTo(13, -37);
       ctx.lineTo(17, -31);
@@ -5866,7 +5874,7 @@
       ctx.fillRect(8, -31, 5, 3);
       ctx.fillStyle = "#252525";
       ctx.fillRect(-13, -2, 26, 2);
-    } else if (model === "ae85" || model === "ae86-levin") {
+    } else if (model === "ae85" || model === "ae86-levin" || model === "shinji-levin") {
       ctx.fillStyle = "#fff0b2";
       ctx.fillRect(-13, -36, 7, 4);
       ctx.fillRect(6, -36, 7, 4);
@@ -6906,8 +6914,6 @@
         if (!hasDefeated(rival.id)) data.defeatedRivals.push(rival.id);
         data.defeatedTier[rival.id] = Math.max(data.defeatedTier[rival.id] || 0, race.rivalTier);
         data.totalWins++;
-        if (rival.id === "takumi" && !ownsCar("takumi86")) data.ownedCars.push("takumi86");
-        if (rival.id === "bunta" && !ownsCar("b22b")) data.ownedCars.push("b22b");
         if (race.weather === "rain") data.flagRainWin = true;
         if (currentSeason() === "winter") data.flagSnowWin = true;
         if (race.railHits === 0) data.flagCleanWin = true;
@@ -6982,7 +6988,8 @@
       badges: race.newBadges.slice(),
       againMode: race.mode !== "single" ? race.mode : null,
       rivalName: rival ? rival.name : null,
-      buntaGift: !!(won && rival && rival.id === "bunta")
+      buntaGift: false,
+      shinjiGift: false
     };
 
     data.flagRainWin = false;
@@ -7164,14 +7171,6 @@
 
     let giftPanel = $("result-gift");
     if (giftPanel) giftPanel.remove();
-    if (lastResult.buntaGift) {
-      giftPanel = document.createElement("div");
-      giftPanel.id = "result-gift";
-      giftPanel.className = "result-badges";
-      giftPanel.innerHTML = `<div style="background:#101a2c;border:1px solid #5b8de0;color:#cfe0ff;">\uD83C\uDFC6 BUNTA: "...I haven't driven that hard in years. The Impreza is yours."<br>SUBARU IMPREZA 22B STi ADDED TO YOUR GARAGE!</div>`;
-      const content = document.querySelector(".result-content");
-      if (content) content.insertBefore(giftPanel, $("continue-btn"));
-    }
 
     let repLine = $("result-rep-line");
     if (!isTwoPlayer && !isEndless && !lastResult.practice && lastResult.repChange) {

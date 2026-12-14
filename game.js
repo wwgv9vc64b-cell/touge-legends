@@ -5061,7 +5061,7 @@
     let cornerFloor = 0.68 + cornering * 0.22;
     if (style.perfect) cornerFloor += 0.05;
     if (style.cornerKing) cornerFloor += 0.06;
-    if (apexAce) cornerFloor = 1.0;
+    if (apexAce) cornerFloor = 0.93;
     cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
 
     const paceJitter = style.perfect ? 0.3 : 1;
@@ -5111,7 +5111,9 @@
 
     // Apex ace rubber-band: equal pace wheel to wheel, speeds up as he falls
     // behind, but if he's way too far back (~200 m) he backs off and waits
-    // until the player is within ~60 m again.
+    // until the player is within ~60 m again. When HE is the one ahead, the
+    // bigger his lead, the more he eases off — the player can always get
+    // back into the fight, and the battle swings both ways.
     let chaserCap = effSpeed * 1.12;
     if (apexAce) {
       if (gap > 200) {
@@ -5121,15 +5123,15 @@
         const chaseSpeed = race.speed * (1 + chase * 0.15) + 2;
         targetSpeed = Math.max(targetSpeed, chaseSpeed);
         chaserCap = Math.max(chaserCap, chaseSpeed + 2);
-      } else if (gap > -30) {
-        targetSpeed = Math.max(targetSpeed, Math.min(race.speed, effSpeed));
-        chaserCap = Math.max(chaserCap, race.speed + 1);
+      } else if (race.elapsed > 8) {
+        const lead = clamp(-gap / 200, 0, 1);
+        targetSpeed = Math.min(targetSpeed, Math.max(60, race.rivalSpeed * (1 - lead * 0.3) - lead * 8));
       }
     }
 
     targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
 
-    const aiAcceleration = 27 + difficulty * 9;
+    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 0.55 : 1);
     const aiBraking = 30 + difficulty * 13;
     const difference = targetSpeed - race.rivalSpeed;
 

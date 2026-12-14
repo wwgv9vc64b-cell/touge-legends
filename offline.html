@@ -3167,7 +3167,7 @@ border-radius: 0;
       card.innerHTML = `
         <h3>★ BOSS BATTLES</h3>
         <p>${allBossesDown
-          ? "All three bosses are back at full power — they never brake, they mirror your pace, and their machines match yours plus 15%. Beat them all again if you can."
+          ? "All three bosses are back at full power — they never brake, they mirror your pace, and their machines match yours plus 5%. Beat them all again if you can."
           : "The bosses you've put away. They never stop running the mountain — race any of them, anytime. Beat all three and they return at full power."}</p>
         ${rows}`;
       card.querySelectorAll(".boss-race").forEach(btn => {
@@ -5859,7 +5859,7 @@ border-radius: 0;
     if (apexAce) {
       const playerUp = upgradesFor(data.selectedCar);
       const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
-      effSpeed = Math.max(effSpeed, playerMax * 1.15 * diffMul);
+      effSpeed = Math.max(effSpeed, playerMax * 1.05 * diffMul);
     }
     const aggression = clamp((rival.aggression + tierSkill) / 100, 0, 1);
     const cornering = clamp((rival.cornering + tierSkill) / 100, 0, 1);
@@ -5955,8 +5955,8 @@ border-radius: 0;
 
     targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
 
-    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 1.15 : 1);
-    const aiBraking = (30 + difficulty * 13) * (apexAce ? 1.15 : 1);
+    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 1.05 : 1);
+    const aiBraking = (30 + difficulty * 13) * (apexAce ? 1.05 : 1);
     const difference = targetSpeed - race.rivalSpeed;
 
     if (difference > 0) {

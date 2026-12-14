@@ -214,7 +214,7 @@
   // ---------------------------------------------------------
 
   const CARS = {
-    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, description: "Lightweight rear-wheel-drive mountain racer." },
+    ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, fourage: true, description: "Lightweight rear-wheel-drive mountain racer." },
     ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, fourage: true, description: "Slow but honest. Some legends start here." },
     eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 24000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
     rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 28000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 12000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
@@ -227,7 +227,7 @@
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#f0f0f0", model: "evo3", unlockRival: "sudo", repRequired: 35000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
     evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 0, secret: true, noTurbo: true, fourage: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
     b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 0, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." }
   };
 
@@ -638,6 +638,8 @@
     if (audio.ctx.state === "suspended") {
       audio.ctx.resume();
     }
+    if (!audio.turbo) loadTurboLoop();
+    if (!audio.fourage) loadFourageLoop();
     syncAudioToggles();
     updateRadio();
   }
@@ -769,7 +771,7 @@
     const fourage = audio.fourage;
     if (fourage && carHasFourage(data.selectedCar)) {
       const revBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
-      fourage.src.playbackRate.setTargetAtTime(0.5 + revBand * 0.52, t, 0.05);
+      fourage.src.playbackRate.setTargetAtTime(0.9 + revBand * 0.35, t, 0.05);
       const sampleGain = active ? 0.30 + (throttle ? 0.24 : 0) + revBand * 0.14 : 0;
       fourage.gain.gain.setTargetAtTime(sampleGain, t, 0.08);
       engLoad = load * 0.4;
@@ -779,10 +781,10 @@
     audio.tire.gain.gain.setTargetAtTime(screech, t, 0.07);
     const turbo = audio.turbo;
     if (turbo) {
-      const spoolBand = clamp((rpm - 1200) / (8300 - 1200), 0, 1);
+      const spoolBand = clamp((rpm - 900) / (8300 - 900), 0, 1);
       const onThrottle = active && (race.keys.KeyW || race.keys.ArrowUp);
       const spool = onThrottle && carHasTurbo(data.selectedCar)
-        ? Math.pow(spoolBand, 0.9) * 1.0
+        ? Math.min(1.4, Math.pow(spoolBand, 0.9) * 1.4)
         : 0;
       turbo.gain.gain.setTargetAtTime(spool, t, 0.06);
       turbo.src.playbackRate.setTargetAtTime(0.85 + spoolBand * 0.5, t, 0.1);

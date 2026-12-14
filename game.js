@@ -2943,7 +2943,7 @@
         body: JSON.stringify(data)
       }).then(response => {
         if (!response.ok) throw new Error("HTTP " + response.status);
-        prompt("Uploaded! Your cloud code — write it down and enter it on any PC:", code);
+        prompt("Uploaded! Your cloud code — entering it on a PC MOVES the save there (one download, then the code is used up):", code);
       }).catch(error => {
         alert("Cloud upload failed: " + error.message);
       });
@@ -2963,7 +2963,14 @@
         })
         .then(cloudSave => {
           applyImportedSave(cloudSave);
-          alert("Cloud save loaded! Money: " + moneyText(data.money));
+          return fetch(CLOUD_DB_URL.replace(/\/+$/, "") + "/saves/" + code.trim().toUpperCase() + ".json", { method: "DELETE" }).catch(() => null);
+        })
+        .then(deleted => {
+          if (deleted && deleted.ok) {
+            alert("Save moved to this PC! Money: " + moneyText(data.money) + "\n\nThe cloud code is now used up. Upload again from this PC to move the save somewhere else.");
+          } else {
+            alert("Save loaded! Money: " + moneyText(data.money) + "\n\nHeads up: the cloud copy couldn't be removed, so the code still works.");
+          }
         })
         .catch(error => {
           alert("Cloud download failed: " + error.message);
@@ -7271,7 +7278,7 @@
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
     { version: "1.1", date: "2026-12-14", name: "CLOUD SAVES", items: [
-      "Cloud sync: upload your save with a code, download it on any PC (Settings → Save Data)",
+      "Cloud sync: upload your save with a code; downloading it moves the save to that PC (one download per code, so saves can't be duplicated)",
       "Same progress at home, at school, on any computer"
     ] },
     { version: "1.0", date: "2026-12-13", name: "FLEET COMPLETE", items: [

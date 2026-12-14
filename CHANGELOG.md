@@ -6,7 +6,8 @@ numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 ## 1.1 — 2026-12-14
 
 **Cloud saves.** Settings → Save Data → "Upload to cloud" gives you a short
-code; enter it under "Download from cloud" on any computer and your whole
+code; downloading it with the code MOVES the save to that PC (one download per
+code), so it can't be duplicated. Your
 career (money, cars, rivals beaten) comes with you. No account needed.
 
 ## 1.0 — 2026-12-13

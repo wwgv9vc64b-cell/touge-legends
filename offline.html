@@ -3114,7 +3114,7 @@ text-shadow: 2px 3px 0 #d74700;
       <button id="twop-start" class="main-button">START RACE <span>▶</span></button>
       <p class="twop-controls-note">
         P1: W accelerate · A/D steer · S brake · SPACE handbrake drift &nbsp;|&nbsp;
-        P2: ↑ accelerate · ←/→ steer · ↓ brake · CTRL handbrake drift &nbsp;|&nbsp;
+        P2: ↑ accelerate · ←/→ steer · ↓ brake · RIGHT SHIFT handbrake drift &nbsp;|&nbsp;
         ESC pause · R restart. Slipstream behind the other car to gain speed.
       </p>`;
     insertRaceSection(section);
@@ -5422,7 +5422,12 @@ text-shadow: 2px 3px 0 #d74700;
 
     race.keys[event.code] = true;
 
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ControlLeft", "ControlRight"].includes(event.code)) {
+    if (race.active && (event.ctrlKey || event.altKey || event.metaKey) &&
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight"].includes(event.code)) {
+      event.preventDefault();
+    }
+
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"].includes(event.code)) {
       event.preventDefault();
     }
   });
@@ -6193,7 +6198,7 @@ text-shadow: 2px 3px 0 #d74700;
       brake: race.keys.ArrowDown,
       left: race.keys.ArrowLeft,
       right: race.keys.ArrowRight,
-      drift: !!(race.keys.ControlLeft || race.keys.ControlRight)
+      drift: !!(race.keys.ShiftRight || race.keys.ShiftLeft)
     }, dt, gripMod, brakeMod, W * 0.75);
 
     race.topSpeedP1 = Math.max(race.topSpeedP1 || 0, race.speed);
@@ -8969,7 +8974,7 @@ text-shadow: 2px 3px 0 #d74700;
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
     { version: "1.3", date: "2026-12-15", name: "TANDEM BATTLE", items: [
-      "2P total rework: handbrake drift (SPACE for P1, CTRL for P2), slipstream, mini-map for each player, hairpin warning arrows on both sides",
+      "2P total rework: handbrake drift (SPACE for P1, RIGHT SHIFT for P2), slipstream, mini-map for each player, hairpin warning arrows on both sides",
       "New 2P menu: garage-style car browsers with previews and stat bars, plus race toggles",
       "Race types: STANDARD or CHASE — the chaser must overtake before the leader finishes (250/400/600 m head start)",
       "Contact rules: BUMP, CLEAN, or NONE — chosen in the 2P menu",

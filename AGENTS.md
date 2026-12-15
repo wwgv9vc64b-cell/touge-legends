@@ -162,9 +162,10 @@ All three end up at the same top-tier AI tuning (§6.4) once you reach the boss 
 
 `CARS` (~line 222) is the garage buy list — 16 cars, from the ae85 to the 22B and Evo III/IV.
 Cars are **bought with reputation**, never won (owner explicitly removed win-to-earn).
-`shortName` is the display label everywhere (hero menu, garage, 2P name tags, podium) —
-it must be a **car** name, never a racer name (owner request: KENTA'S S15 → SILVIA S15,
-TAKUMI'S AE86 → AE86 PROJECT D, BUNTA'S 22B → IMPREZA 22B, SHINJI'S LEVIN → LEVIN AE86).
+`shortName` is the display label everywhere (hero menu, garage, 2P name tags, podium).
+**Normal cars must use plain car names, never racer names** (KENTA'S S15 → SILVIA S15).
+**Exception: the three secret/boss cars keep their driver's name** (TAKUMI'S AE86,
+BUNTA'S 22B, SHINJI'S LEVIN) — owner clarified this on purpose.
 The start-menu hero label (`#hero-car-name`) always shows the selected car — update it in
 `showScreen` if you touch main-menu rendering.
 Garage preview art is top-down crops; Evo III (black) and Evo IV (silver) use the owner's

@@ -13,8 +13,9 @@ car by car instead of skipping to an RX-7 in an afternoon. Beating harder
 drivers is now the way to get rich, losing doesn't drain reputation anymore,
 and the secret cars (Takumi's AE86, Bunta's 22B, Shinji's Levin) are reachable
 again by grinding NG+ rematches. Small extras: the start menu now shows the
-car you're driving, and the garage shows car names (SILVIA S15) instead of
-racer names (KENTA'S S15). Your save, money, cars and progress all carry over.
+car you're driving, and normal cars show plain car names in the garage
+(KENTA'S S15 is now SILVIA S15) — the three boss cars keep their
+driver's name, that's the point of them. Your save, money, cars and progress all carry over.
 
 ## 1.3 — 2026-12-15
 

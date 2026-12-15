@@ -227,9 +227,9 @@
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#24282e", model: "evo3", unlockRival: "sudo", repRequired: 35000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 30000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
     evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 62000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 40000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 300000, secret: true, noTurbo: true, fourage: true, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
-    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 350000, secret: true, stockTurbo: true, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
-    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "SHINJI'S LEVIN", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 400000, secret: true, noTurbo: true, fourage: true, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 300000, secret: true, noTurbo: true, fourage: true, perk: { rep: 0.05, label: "GUTTER TECHNIQUE — +5% REP FROM EVERY RACE" }, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 350000, secret: true, stockTurbo: true, perk: { money: 0.10, label: "CIGARETTE-BREAK PACE — +10% ¥ FROM EVERY WIN" }, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
+    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "SHINJI'S LEVIN", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 400000, secret: true, noTurbo: true, fourage: true, perk: { grip: 0.05, label: "KANAGAWA LINE — +5% CORNERING GRIP" }, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
   };
 
   // ---------------------------------------------------------
@@ -2331,7 +2331,7 @@
       card.innerHTML = `
         <h3>★ BOSS BATTLES</h3>
         <p>${allBossesDown
-          ? "All three bosses are back at full power — they never brake, they mirror your pace, and their machines match yours plus 15%. Beat them all again if you can."
+          ? "All three bosses are back at full power — they never brake, they race you at equal power, they speed up when they fall behind, and they back off if you break away. Beat them all again if you can."
           : "The bosses you've put away. They never stop running the mountain — race any of them, anytime. Beat all three and they return at full power."}</p>
         ${rows}`;
       card.querySelectorAll(".boss-race").forEach(btn => {
@@ -2850,6 +2850,7 @@
       <div class="car-req-box">
         PRICE <strong>${carPriceText(shownCar)}</strong><br>
         REQUIREMENTS: ${reqBits.length ? reqBits.join(" · ") : "NONE — BUY ANYTIME"}<br>
+        ${shownCar.perk ? `PERK <strong style="color:#ffd000">${shownCar.perk.label}</strong><br>` : ""}
         YOU HAVE <strong>${moneyText(data.money)}</strong> · <strong>${repText(data.totalDriftPoints)}</strong>
       </div>`;
     }
@@ -3549,6 +3550,32 @@
     happogahara: { hairpinRadius: 23, straights: [200, 235, 165, 255, 205, 175, 225], sweepRadius: 115, sweepAngles: [0.50, -0.36, 0.44, -0.40], sweepEvery: 1 },
     tsubaki: { segments: [["S", 95], ["T", 0.55, 85], ["S", 75], ["T", -0.60, 78], ["S", 88], ["T", 2.50, 20], ["S", 42], ["T", 0.50, 92], ["S", 68], ["T", -0.55, 84], ["S", 92], ["T", -2.45, 21], ["S", 55], ["T", 0.62, 76], ["S", 80], ["T", -0.48, 98], ["S", 60], ["T", 0.58, 80], ["S", 70], ["T", -0.65, 72], ["S", 85], ["T", 0.46, 100], ["S", 48], ["T", -0.52, 88]] }
   };
+
+  // How twisty a course is, 0 (flat-out speed course) to ~1.5+ (hairpin city).
+  // Sharp turns weigh far more than fast sweepers. Used to rein in AI corner
+  // speed on courses like Irohazaka where full-pace AI is unmatchable.
+  const TWIST_OVERRIDE = { shomaru: 0.5, happogahara: 0.28 };
+  const twistCache = new Map();
+  function courseTwistFactor(courseId) {
+    if (twistCache.has(courseId)) return twistCache.get(courseId);
+    let twist = 0.25;
+    const settings = TRACK_SETTINGS[courseId];
+    if (TWIST_OVERRIDE[courseId] !== undefined) {
+      twist = TWIST_OVERRIDE[courseId];
+    } else if (settings?.segments) {
+      let weighted = 0;
+      let total = 0;
+      settings.segments.forEach(seg => {
+        const len = seg[0] === "T" ? seg[2] : seg[1];
+        const angle = seg[0] === "T" ? Math.abs(seg[1]) : 0;
+        weighted += angle * angle * len;
+        total += len;
+      });
+      if (total > 0) twist = weighted / total;
+    }
+    twistCache.set(courseId, twist);
+    return twist;
+  }
 
   function buildTrackPoints(settings, targetLength) {
     const points = [{ x: 0, y: 0, s: 0 }];
@@ -4620,7 +4647,7 @@
     }
 
     if (race.playerJumpTimer <= 0) {
-      const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * weatherGripMultiplier();
+      const gripMultiplier = (1 + handlingBonus * 0.18 + tireBonus * 0.15) * (1 + (CARS[data.selectedCar]?.perk?.grip || 0)) * weatherGripMultiplier();
       const driftStatFactor = 1 - car.drift / 260;
       let gripResponse = 3.4 * (0.9 + 0.2 * baseHandling) * (1 + handlingBonus * 0.55 + tireBonus * 0.4) * weatherGripMultiplier() * driftStatFactor;
       gripResponse *= 1 - 0.68 * (race.driftBlend || 0);
@@ -5018,12 +5045,14 @@
     const diffSetting = data.settings.difficulty || "normal";
     const diffMul = diffSetting === "easy" ? 0.94 : diffSetting === "hard" ? 1.05 : 1;
     const bossRush = race.bossRush && ["takumi", "bunta", "shinji"].includes(rival.id);
-    const apexAce = rival.id === "shinji" || bossRush;
+    const apexAce = ["takumi", "bunta", "shinji"].includes(rival.id) || bossRush;
+    const playerUp = upgradesFor(data.selectedCar);
+    const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
     let effSpeed = rival.speed * tierSpeed * ngMul * diffMul;
     if (apexAce) {
-      const playerUp = upgradesFor(data.selectedCar);
-      const playerMax = (CARS[data.selectedCar]?.speed || 180) * (1 + playerUp.engine * 0.006 + playerUp.turbo * 0.010 + playerUp.gearbox * 0.004);
-      effSpeed = Math.max(effSpeed, playerMax * 1.15 * diffMul);
+      effSpeed = Math.max(effSpeed, playerMax * 0.90 * diffMul);
+    } else {
+      effSpeed = Math.min(effSpeed, playerMax * 0.85 * diffMul);
     }
     const aggression = clamp((rival.aggression + tierSkill) / 100, 0, 1);
     const cornering = clamp((rival.cornering + tierSkill) / 100, 0, 1);
@@ -5057,11 +5086,14 @@
 
     // Arcade corner floor — the player can hold the throttle through any
     // corner, so rivals carry speed too instead of braking like a simulator.
-    // Better drivers lift less; bosses barely breathe the pedal.
-    let cornerFloor = 0.68 + cornering * 0.22;
+    // Better drivers lift less; bosses barely breathe the pedal. On twisty
+    // courses (hairpin-heavy like Irohazaka) every rival backs off — full
+    // pace there is unmatchable and unfair.
+    const twistMul = clamp(1 / (1 + courseTwistFactor(currentCourse().id) * 1.1), 0.6, 1);
+    let cornerFloor = (0.68 + cornering * 0.22) * twistMul;
     if (style.perfect) cornerFloor += 0.05;
     if (style.cornerKing) cornerFloor += 0.06;
-    if (apexAce) cornerFloor = 1.0;
+    if (apexAce) cornerFloor = 0.80 * Math.max(twistMul, 0.85);
     cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
 
     const paceJitter = style.perfect ? 0.3 : 1;
@@ -5109,18 +5141,46 @@
       }
     }
 
-    // Apex ace mirror: when the player is ahead, copy their pace and line to
-    // glue himself to their tail. He keeps pace with whatever you drive.
+    // Apex ace rubber-band: equal pace wheel to wheel, speeds up as he falls
+    // behind, but if he's way too far back (~200 m) he backs off and waits
+    // until the player is within ~60 m again. When HE is the one ahead, the
+    // bigger his lead, the more he eases off — the player can always get
+    // back into the fight, and the battle swings both ways.
     let chaserCap = effSpeed * 1.12;
-    if (apexAce && gap > 0 && gap < 260) {
-      targetSpeed = Math.max(targetSpeed, race.speed + 1.5);
-      chaserCap = Math.max(chaserCap, race.speed + 2);
+    if (apexAce) {
+      if (gap > 200) {
+        targetSpeed = Math.min(targetSpeed, Math.max(60, race.speed * 0.82));
+      } else if (gap > 0) {
+        const chase = clamp(gap / 200, 0, 1);
+        const chaseSpeed = Math.min(race.speed * (1 + chase * 0.10) + 2, playerMax * 1.02);
+        targetSpeed = Math.max(targetSpeed, chaseSpeed);
+        chaserCap = Math.max(chaserCap, chaseSpeed + 2);
+      } else if (race.elapsed > 6) {
+        const lead = clamp(-gap / 150, 0, 1);
+        targetSpeed = Math.min(targetSpeed, Math.max(60, race.rivalSpeed * (1 - lead * 0.35) - lead * 10));
+      }
+    }
+
+    // Corner discipline: in a corner a rival can only hold or lose speed,
+    // never gain it — and a rival AHEAD of you bleeds extra pace there, so
+    // corners are where the player gets the pass done, not where the AI
+    // mysteriously accelerates away.
+    const rivalCorner = Math.abs(race.rivalSmCurv || 0);
+    if (rivalCorner > 0.015) {
+      const leadTax = gap < 0 ? clamp(-gap / 150, 0, 1) * 0.15 : 0;
+      targetSpeed = Math.min(targetSpeed, Math.max(race.rivalSpeed * (1 - leadTax), 30));
+    }
+
+    // Launch grace: for the first few seconds a boss holds back — the player
+    // always gets to lead at the start.
+    if (apexAce && race.elapsed < 4) {
+      targetSpeed = Math.min(targetSpeed, effSpeed * 0.6);
     }
 
     targetSpeed = Math.min(chaserCap, Math.max(0, targetSpeed));
 
-    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 1.15 : 1);
-    const aiBraking = (30 + difficulty * 13) * (apexAce ? 1.15 : 1);
+    const aiAcceleration = (27 + difficulty * 9) * (apexAce ? 0.5 : 1);
+    const aiBraking = 30 + difficulty * 13;
     const difference = targetSpeed - race.rivalSpeed;
 
     if (difference > 0) {
@@ -6962,13 +7022,14 @@
     if (rival) {
       won = race.winner === "player" || (!race.winner && race.distance >= race.rivalDistance);
       const tierMul = 1 + (race.rivalTier - 1) * 0.15;
+      const carPerk = CARS[data.selectedCar]?.perk;
       reward = won
-        ? Math.floor((rival.reward * 0.45 + race.score * 0.02) * tierMul)
+        ? Math.floor((rival.reward * 0.45 + race.score * 0.02) * tierMul * (1 + (carPerk?.money || 0)))
         : Math.floor(150 + race.score * 0.012);
       addMoney(reward);
 
       repChange = won
-        ? Math.floor(rival.reward * 0.3 * tierMul) + Math.floor(race.score * 0.007)
+        ? Math.floor((rival.reward * 0.3 * tierMul + race.score * 0.007) * (1 + (carPerk?.rep || 0)))
         : -400;
       addReputation(repChange);
 

@@ -3,6 +3,15 @@
 Big updates get a version and a section here. Small tweaks (effects, balance
 numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 
+## 1.2.1 — 2026-12-15
+
+**Tuned Bosses.** Every boss balance request in one drop: bosses now start
+35 m behind you and can always be out-launched; they brake into corners by
+real physics instead of an artificial corner floor; when one leads, he eases
+off the bigger his lead gets; and the three boss cars gained perks —
+Takumi's AE86 (+5% REP), Bunta's 22B (+10% yen), Shinji's Levin (+5% corner
+grip).
+
 ## 1.2 — 2026-12-15
 
 **The Last Mountain.** After you enter New Game+ and beat every rival again —

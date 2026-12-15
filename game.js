@@ -3945,7 +3945,7 @@
     race.radioPicked = false;
     race.radioDone = false;
     race.lateral = -0.9;
-    race.rivalDistance = 0;
+    race.rivalDistance = ["takumi", "bunta", "shinji"].includes(data.selectedRival) ? -35 : 0;
     race.rivalSpeed = 0;
     race.rivalLateral = 0.9;
     race.rivalLine = 0.9;
@@ -5093,8 +5093,11 @@
     let cornerFloor = (0.68 + cornering * 0.22) * twistMul;
     if (style.perfect) cornerFloor += 0.05;
     if (style.cornerKing) cornerFloor += 0.06;
-    if (apexAce) cornerFloor = 0.80 * Math.max(twistMul, 0.85);
-    cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
+    // Bosses get NO artificial floor — they brake by the physics model (their
+    // grip bonuses keep them the best cornerers, but they actually brake).
+    if (!apexAce) {
+      cornerAllowed = Math.max(cornerAllowed, effSpeed * Math.min(1.0, cornerFloor));
+    }
 
     const paceJitter = style.perfect ? 0.3 : 1;
     const paceVariation = inHairpin ? 0 : Math.sin(race.elapsed * (0.42 + difficulty * 0.035)) * (1.1 + difficulty * 0.35) * paceJitter;
@@ -7475,10 +7478,16 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.2";
-  const BUILD_TAG = "v" + GAME_VERSION + " THE LAST MOUNTAIN";
+  const GAME_VERSION = "1.2.1";
+  const BUILD_TAG = "v" + GAME_VERSION + " TUNED BOSSES";
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.2.1", date: "2026-12-15", name: "TUNED BOSSES", items: [
+      "Bosses start 35 m behind you and can be out-launched off the line",
+      "Bosses brake into corners by physics — no more ungodly hairpin speeds",
+      "When a boss leads, he eases off — the bigger his lead, the slower he runs",
+      "Boss car perks: Takumi's AE86 +5% REP, Bunta's 22B +10% ¥, Shinji's Levin +5% grip"
+    ] },
     { version: "1.2", date: "2026-12-15", name: "THE LAST MOUNTAIN", items: [
       "New final course: Mount Tsubaki, Kanagawa — 5.5 km, the longest pass in the game",
       "New final boss: Shinji Inui and his white Levin — the true last battle",

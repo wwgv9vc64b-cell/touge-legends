@@ -330,6 +330,57 @@ variants) derive from upcoming curvature sign; 2P needs them mirrored on both mi
   If the owner ever reports saves "not syncing", check the RTDB rules URL and code flow first.
 - No other services. No analytics. Keep it that way (free + private).
 
+### 5.10 Economy (REBALANCED — read before touching any reward number)
+
+The economy was rebalanced after the owner's save hit ¥500,000 / 768,000 REP and the
+progression became skippable. The root cause was **one line**: every race converted drift
+score into REP at 40% (`data.totalDriftPoints += race.score * 0.4`) — a 25k-score race was
+worth +10,000 REP on top of the win reward. Do not restore that factor. Current design:
+
+**Race payouts (`finishRace`):**
+```js
+win  money = floor((rival.reward * 0.45 + race.score * 0.005) * tierMul * (1 + carPerk.money))
+loss money = floor(80 + race.score * 0.003)
+win  rep   = floor((rival.reward * 0.3  * tierMul + race.score * 0.002) * (1 + carPerk.rep))
+loss rep   = +40                       // was -400; losses must not stall course gates
+tierMul    = 1 + (rivalTier - 1) * 0.15   // REMATCH LV.5 = 1.6x
+```
+After every non-practice race AND every endless run: `totalDriftPoints += score * 0.05`
+(was 0.4 — the inflation source). Endless traffic money: `dist * 0.35` (was 0.6).
+Note: the career UI shows `REWARD: rival.reward` — that's the base bounty; the actual
+payout is 45% of it plus the small score bonus. That mismatch is intentional display.
+
+**Rival base rewards (¥):** itsuki 700 · iketani 1400 · keisuke 2400 · shingo 2600 ·
+wataru 3000 · ryosuke 4000 · takeshi 5000 · mako 5500 · tsuyoshi 6000 · daiki 6500 ·
+mako_sayuki 7000 · sudo 8500 · todo 9000 · kai 10000 · smiley 10500 · rival 13000 ·
+takumi 25000 · bunta 40000 · shinji 60000.
+
+**Cars:** starter cash 4,000 (was 15,000). Prices: ae85 7k, eg6 22k, rx7 25k, sw20 26k,
+s13 28k, ek9 34k, fd3s 40k, celica 44k, s15 46k, evo3 48k, r32 52k, evo4 55k (secrets
+price 0). REP gates: eg6 5k, s13 6k, rx7 10k, sw20 10k, ek9 15k, s15 18k, celica 20k,
+fd3s 20k, r32 24k, evo3 28k, evo4 32k; secrets takumi86 120k, b22b 150k, shinji-levin 200k.
+
+**Badges:** one-time money, trimmed to total ~¥100k across all 18 (first_win 1500 …
+final_boss 15000, legend 10000). `drift_king` threshold is 50,000 lifetime drift points.
+
+**Verified progression targets (VM simulation, ~95 s races, realistic drift scores):**
+- Race 1 vs Itsuki: ~¥375 + first-win badge → AE85 affordable after ~2 races.
+- Tires LV1 (¥2,500) affordable from race 2.
+- S13 (¥28k): NOT affordable after 9 wins — a meaningful mid-early upgrade (skipping
+  is limited to 1–2 cars).
+- RX-7 (¥25k / 10k rep): reachable after ~15 wins.
+- Happogahara (22,000 rep gate): unlocks mid-career (~35–40k rep by then).
+- Boss payouts: Takumi ~¥11.4k/7.6k rep, Bunta ~¥18.2k/12k rep, Shinji ~¥27.2k/18k rep.
+- Grinding Itsuki at LV.5 gives ~¥600/win (no early exploit); Shinji LV.5 ~¥43.5k/win is
+  the intended endgame farm (nothing left to buy after it except its own car).
+- A full clean winning pass through all regular rivals earns ~55k REP vs 22k needed for
+  the last course gate — margin covers losses and rematches.
+
+**Save compatibility:** reward/prices are constants only — no schema changes. Old saves
+keep their money/REP (inflated or not); owned cars are never re-locked. Boot-time
+`checkBadges()` may grant never-earned badge money once on old saves — that is
+pre-existing behavior, not a migration bug.
+
 ---
 
 ## 6. Owner-communication patterns

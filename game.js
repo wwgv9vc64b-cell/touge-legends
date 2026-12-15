@@ -223,21 +223,21 @@
 
   const CARS = {
     ae86: { id: "ae86", name: "Toyota Sprinter Trueno AE86", shortName: "TRUENO AE86", price: 0, speed: 145, acceleration: 75, handling: 95, drift: 95, color: "#eeeeee", model: "ae86", unlockRival: null, repRequired: 0, noTurbo: true, fourage: true, description: "Lightweight rear-wheel-drive mountain racer." },
-    ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 7000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, fourage: true, description: "Slow but honest. Some legends start here." },
-    eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 22000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
-    rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 25000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 10000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
-    sw20: { id: "sw20", name: "Toyota MR2 GT-S SW20", shortName: "MR2 SW20", price: 26000, speed: 178, acceleration: 84, handling: 85, drift: 78, color: "#c23b2e", model: "sw20", unlockRival: "kai", repRequired: 10000, stockTurbo: true, description: "Mid-engine weapon. Best with air under it." },
-    s13: { id: "s13", name: "Nissan Silvia S13", shortName: "SILVIA S13", price: 28000, speed: 170, acceleration: 88, handling: 87, drift: 92, color: "#eeeeee", model: "s13", unlockRival: "iketani", repRequired: 6000, description: "A balanced rear-wheel-drive coupe." },
-    fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 40000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 20000, stockTurbo: true, description: "Twin-turbo rotary. Furious, but not unbeatable." },
-    ek9: { id: "ek9", name: "Honda Civic Type R EK9", shortName: "CIVIC EK9", price: 34000, speed: 165, acceleration: 90, handling: 96, drift: 75, color: "#ffffff", model: "ek9", unlockRival: "todo", repRequired: 15000, description: "Lightweight FWD hatchback, Todo-school tuned." },
-    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "SILVIA S15", price: 46000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, stockTurbo: true, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
-    celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 44000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, stockTurbo: true, description: "Turbo AWD rally coupe. Laughs at snow." },
-    evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 48000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#24282e", model: "evo3", unlockRival: "sudo", repRequired: 28000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
-    r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 52000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 24000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
-    evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 55000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 32000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "AE86 PROJECT D", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 120000, secret: true, noTurbo: true, fourage: true, perk: { rep: 0.05, label: "GUTTER TECHNIQUE — +5% REP FROM EVERY RACE" }, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
-    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "IMPREZA 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 150000, secret: true, stockTurbo: true, perk: { money: 0.10, label: "CIGARETTE-BREAK PACE — +10% ¥ FROM EVERY WIN" }, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
-    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "LEVIN AE86", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 200000, secret: true, noTurbo: true, fourage: true, perk: { grip: 0.05, label: "KANAGAWA LINE — +5% CORNERING GRIP" }, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
+    ae85: { id: "ae85", name: "Toyota Corolla Levin AE85", shortName: "AE85 LEVIN", price: 8000, speed: 125, acceleration: 55, handling: 80, drift: 88, color: "#dcdcdc", model: "ae85", unlockRival: "itsuki", repRequired: 0, fourage: true, description: "Slow but honest. Some legends start here." },
+    eg6: { id: "eg6", name: "Honda Civic SiR-II EG6", shortName: "CIVIC EG6", price: 25000, speed: 168, acceleration: 86, handling: 94, drift: 72, color: "#d23b34", model: "eg6", unlockRival: "shingo", repRequired: 5000, description: "Rev-happy front-wheel-drive bullet." },
+    rx7: { id: "rx7", name: "Mazda RX-7 FC3S", shortName: "RX-7 FC3S", price: 29000, speed: 172, acceleration: 82, handling: 83, drift: 86, color: "#e8e8e8", model: "fc3s", unlockRival: "ryosuke", repRequired: 10000, stockTurbo: true, description: "Balanced rotary-powered sports coupe." },
+    sw20: { id: "sw20", name: "Toyota MR2 GT-S SW20", shortName: "MR2 SW20", price: 30000, speed: 178, acceleration: 84, handling: 85, drift: 78, color: "#c23b2e", model: "sw20", unlockRival: "kai", repRequired: 10000, stockTurbo: true, description: "Mid-engine weapon. Best with air under it." },
+    s13: { id: "s13", name: "Nissan Silvia S13", shortName: "SILVIA S13", price: 32000, speed: 170, acceleration: 88, handling: 87, drift: 92, color: "#eeeeee", model: "s13", unlockRival: "iketani", repRequired: 6000, description: "A balanced rear-wheel-drive coupe." },
+    fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 46000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 20000, stockTurbo: true, description: "Twin-turbo rotary. Furious, but not unbeatable." },
+    ek9: { id: "ek9", name: "Honda Civic Type R EK9", shortName: "CIVIC EK9", price: 39000, speed: 165, acceleration: 90, handling: 96, drift: 75, color: "#ffffff", model: "ek9", unlockRival: "todo", repRequired: 15000, description: "Lightweight FWD hatchback, Todo-school tuned." },
+    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "SILVIA S15", price: 53000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, stockTurbo: true, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
+    celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 51000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, stockTurbo: true, description: "Turbo AWD rally coupe. Laughs at snow." },
+    evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 55000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#24282e", model: "evo3", unlockRival: "sudo", repRequired: 28000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
+    r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 60000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 24000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
+    evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 63000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 32000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "AE86 PROJECT D", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 500000, secret: true, noTurbo: true, fourage: true, perk: { rep: 0.05, label: "GUTTER TECHNIQUE — +5% REP FROM EVERY RACE" }, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "IMPREZA 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 650000, secret: true, stockTurbo: true, perk: { money: 0.10, label: "CIGARETTE-BREAK PACE — +10% ¥ FROM EVERY WIN" }, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
+    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "LEVIN AE86", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 800000, secret: true, noTurbo: true, fourage: true, perk: { grip: 0.05, label: "KANAGAWA LINE — +5% CORNERING GRIP" }, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
   };
 
   // ---------------------------------------------------------
@@ -4789,6 +4789,7 @@
     const right = race.keys.KeyD || race.keys.ArrowRight;
     const driftKey = race.keys.Space;
     const boostKey = race.keys.ShiftLeft || race.keys.ShiftRight;
+    const hasTurbo = !!(car.stockTurbo || up.turbo > 0);
     const steeringInput = (right ? 1 : 0) - (left ? 1 : 0);
 
     if (accelerating) {
@@ -4803,7 +4804,7 @@
       race.speed -= brakePower * dt;
     }
 
-    race.boosting = boostKey && race.boost > 0;
+    race.boosting = boostKey && race.boost > 0 && hasTurbo;
 
     let effectiveMax = maxSpeed;
     if (race.boosting) {
@@ -4847,7 +4848,7 @@
 
     const speedMps = race.speed * KMH_TO_MPS;
     const curvature = getTrackCurvature(race.distance);
-    const turnRate = (1.02 + (Math.min(race.speed, 145) / 145) * 1.32 + (Math.max(0, race.speed - 145) / 145) * 0.30) * (1 + handlingBonus * 0.12);
+    const turnRate = (1.02 + (Math.min(race.speed, 145) / 145) * 1.32 + (Math.max(0, race.speed - 145) / 145) * 0.30) * (1 + handlingBonus * 0.12) * (race.boosting ? 0.92 : 1);
 
     race.playerJumpTimer = Math.max(0, (race.playerJumpTimer || 0) - dt);
     race.playerJumpCooldown = Math.max(0, (race.playerJumpCooldown || 0) - dt);
@@ -4902,6 +4903,7 @@
       gripResponse *= 1 - 0.68 * (race.driftBlend || 0);
       if (driftKey) gripResponse *= 0.32;
       if (race.speed > 120) gripResponse *= 0.85;
+      if (race.boosting) gripResponse *= 0.85;
 
       const lateralGrip = 0.74 + 0.26 * (race.driftBlend || 0);
       const noseLateral = speedMps * Math.sin(race.headingOffset) * gripMultiplier * lateralGrip;
@@ -7264,8 +7266,9 @@
 
     hudText("hud-drift-score", Math.floor(race.score).toLocaleString());
     hudText("hud-combo", race.combo.toFixed(1) + "x COMBO");
+    const hudHasTurbo = !!(CARS[data.selectedCar]?.stockTurbo || (upgradesFor(data.selectedCar).turbo > 0));
     hudText("hud-drift-status", race.drifting ? "DRIFTING" : race.boosting ? "BOOSTING" : "READY");
-    hudText("hud-boost-number", Math.round(race.boost) + "%");
+    hudText("hud-boost-number", hudHasTurbo ? Math.round(race.boost) + "%" : "NO TURBO");
     hudWidth("hud-boost-fill", race.boost);
 
     hudText("hud-race-time", formatTime(race.elapsed));
@@ -7968,10 +7971,17 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.4";
-  const BUILD_TAG = "v" + GAME_VERSION + " TUNED ECONOMY";
+  const GAME_VERSION = "1.5";
+  const BUILD_TAG = "v" + GAME_VERSION + " TURBO BOOST";
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.5", date: "2026-12-15", name: "TURBO BOOST", items: [
+      "Boost is now turbo-only: cars with a stock turbo boost out of the box, others unlock it with a TURBO KIT upgrade",
+      "No turbo, no boost — the 4AGE legends (AE86, AE85) stay naturally aspirated",
+      "SHIFT boost now costs some handling while it's active — boosting through a corner is a risk",
+      "Normal cars cost ~15% more at the dealer",
+      "The three boss cars (Takumi's AE86, Bunta's 22B, Shinji's Levin) are now true endgame targets: 500,000 / 650,000 / 800,000 REP"
+    ] },
     { version: "1.4", date: "2026-12-15", name: "TUNED ECONOMY", items: [
       "Economy rebalance: reputation and yen rewards re-tuned from the first race to the final bosses",
       "Cars cost less and secret cars are reachable again, but you can only skip one or two cars ahead",

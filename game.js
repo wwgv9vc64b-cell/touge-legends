@@ -174,12 +174,20 @@
   // SETTINGS
   // ---------------------------------------------------------
 
+  function defaultTwoPlayerSettings() {
+    return { collisions: "bump", chase: false, chaseHead: 400, chaseChaser: 2, ghosts: true };
+  }
+
   function defaultSettings() {
-    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: false, playlist: ["bgm_35.ogg"], customSongs: [] };
+    return { units: "kmh", minimap: "medium", shake: 1, graphics: "high", displaySize: "fit", screenFill: "native", difficulty: "normal", transmission: "auto", traffic: true, sound: true, music: false, playlist: ["bgm_35.ogg"], customSongs: [], twoPlayer: defaultTwoPlayerSettings() };
   }
 
   function normalizeSettings(saved) {
     const merged = { ...defaultSettings(), ...(saved || {}) };
+    merged.twoPlayer = { ...defaultTwoPlayerSettings(), ...(merged.twoPlayer || {}) };
+    if (!["bump", "clean", "none"].includes(merged.twoPlayer.collisions)) merged.twoPlayer.collisions = "bump";
+    if (![250, 400, 600].includes(merged.twoPlayer.chaseHead)) merged.twoPlayer.chaseHead = 400;
+    if (merged.twoPlayer.chaseChaser !== 1 && merged.twoPlayer.chaseChaser !== 2) merged.twoPlayer.chaseChaser = 2;
     merged.playlist = Array.isArray(merged.playlist)
       ? merged.playlist.filter(f => typeof f === "string" && BGM_LIBRARY.some(t => t.file === f))
       : [...defaultSettings().playlist];
@@ -438,7 +446,8 @@
         endlessBest: saved.endlessBest || { dist: 0, car: null },
         storySeen: saved.storySeen || {},
         rematchTier: saved.rematchTier || {},
-        defeatedTier: saved.defeatedTier || {}
+        defeatedTier: saved.defeatedTier || {},
+        twopCars: saved.twopCars || {}
       };
       ["ownedCars", "defeatedRivals", "completedCourses"].forEach(k => {
         if (!Array.isArray(merged[k])) merged[k] = defaults[k];
@@ -1067,11 +1076,16 @@
 
   let currentScreen = "main-menu";
   let lastResult = null;
+  let last2PGhost = null;
   let raceView = "full";
 
   let pauseOverlay = null;
   let minimapCanvas = null;
   let minimapContext = null;
+  let minimapCanvasP1 = null;
+  let minimapContextP1 = null;
+  let minimapCanvasP2 = null;
+  let minimapContextP2 = null;
   let confettiRunning = false;
 
   // ---------------------------------------------------------
@@ -1988,7 +2002,49 @@
   // TWO PLAYER SETUP
   // ---------------------------------------------------------
 
+  let twopSel = { p1: null, p2: null };
+
+  function twopSetting(key) {
+    return (data.settings.twoPlayer || defaultTwoPlayerSettings())[key];
+  }
+
+  function saveTwopSetting(key, value) {
+    if (!data.settings.twoPlayer) data.settings.twoPlayer = defaultTwoPlayerSettings();
+    data.settings.twoPlayer[key] = value;
+    saveGame();
+  }
+
+  function twopCarStat(label, value, max, hue) {
+    const pct = Math.round(clamp(value / max, 0, 1) * 100);
+    return `<div class="twop-stat"><span>${label}</span><div class="twop-stat-track"><div class="twop-stat-fill" style="width:${pct}%;background:${hue}"></div></div></div>`;
+  }
+
+  function twopCarCardHTML(player) {
+    const carId = twopSel[player] || (player === "p1" ? data.selectedCar : "s13");
+    const car = CARS[carId] || CARS.ae86;
+    const accent = player === "p1" ? "#7fd4ff" : "#8ef0a8";
+    return `
+      <div class="twop-car-card" style="--accent:${accent}">
+        <div class="twop-car-head" style="color:${accent}">${player === "p1" ? "PLAYER 1 · W A S D" : "PLAYER 2 · ↑ ← ↓ →"}</div>
+        <div class="twop-car-preview"><img id="twop-preview-${player}" alt="${car.shortName}"></div>
+        <div class="twop-car-name">${car.shortName}</div>
+        <div class="twop-car-stats">
+          ${twopCarStat("SPEED", car.speed, 215, accent)}
+          ${twopCarStat("ACCEL", car.acceleration, 112, accent)}
+          ${twopCarStat("HANDLING", car.handling, 99, accent)}
+          ${twopCarStat("DRIFT", car.drift, 99, accent)}
+        </div>
+        <div class="twop-car-arrows">
+          <button class="twop-arrow" data-player="${player}" data-dir="-1">◀</button>
+          <button class="twop-arrow" data-player="${player}" data-dir="1">▶</button>
+        </div>
+      </div>`;
+  }
+
   function ensureTwoPlayerScreen() {
+    if (!twopSel.p1) twopSel.p1 = (data.twopCars && CARS[data.twopCars.p1]) ? data.twopCars.p1 : data.selectedCar;
+    if (!twopSel.p2) twopSel.p2 = (data.twopCars && CARS[data.twopCars.p2]) ? data.twopCars.p2 : "s13";
+    const tp = data.settings.twoPlayer || defaultTwoPlayerSettings();
     const section = claimScreen("twoplayer-screen");
     section.innerHTML = `
       <div class="section-heading">
@@ -1999,30 +2055,103 @@
       <div id="twop-course-list" class="course-grid"></div>
       <h3 class="subheading">CHOOSE YOUR MACHINES</h3>
       <div class="twop-cars">
-        <div class="setup-row"><label>PLAYER 1 (W A S D)</label><select id="twop-car-1"></select></div>
-        <div class="setup-row"><label>PLAYER 2 (ARROW KEYS)</label><select id="twop-car-2"></select></div>
+        ${twopCarCardHTML("p1")}
+        <div class="twop-vs-divider"><span>BATTLE</span></div>
+        ${twopCarCardHTML("p2")}
+      </div>
+      <div class="twop-options">
+        <div class="twop-option-row">
+          <span class="twop-option-label">RACE TYPE</span>
+          <div class="twop-toggle-group" id="twop-race-type">
+            <button class="twop-toggle ${tp.chase ? "" : "active"}" data-value="standard">STANDARD</button>
+            <button class="twop-toggle ${tp.chase ? "active" : ""}" data-value="chase">CHASE</button>
+          </div>
+        </div>
+        <div class="twop-option-row ${tp.chase ? "" : "twop-hidden"}" id="twop-chase-options">
+          <span class="twop-option-label">HEAD START</span>
+          <div class="twop-toggle-group" id="twop-chase-head">
+            ${[250, 400, 600].map(h => `<button class="twop-toggle ${tp.chaseHead === h ? "active" : ""}" data-value="${h}">${h} M</button>`).join("")}
+          </div>
+          <span class="twop-option-label">CHASER</span>
+          <div class="twop-toggle-group" id="twop-chase-role">
+            <button class="twop-toggle ${tp.chaseChaser === 1 ? "active" : ""}" data-value="1">P1 CHASES</button>
+            <button class="twop-toggle ${tp.chaseChaser === 2 ? "active" : ""}" data-value="2">P2 CHASES</button>
+          </div>
+        </div>
+        <div class="twop-option-row">
+          <span class="twop-option-label">CONTACT</span>
+          <div class="twop-toggle-group" id="twop-collisions">
+            <button class="twop-toggle ${tp.collisions === "bump" ? "active" : ""}" data-value="bump">BUMP</button>
+            <button class="twop-toggle ${tp.collisions === "clean" ? "active" : ""}" data-value="clean">CLEAN</button>
+            <button class="twop-toggle ${tp.collisions === "none" ? "active" : ""}" data-value="none">NONE</button>
+          </div>
+        </div>
+        <div class="twop-option-row">
+          <span class="twop-option-label">WINNER'S GHOST REMATCH</span>
+          <div class="twop-toggle-group" id="twop-ghosts">
+            <button class="twop-toggle ${tp.ghosts ? "active" : ""}" data-value="on">ON</button>
+            <button class="twop-toggle ${tp.ghosts ? "" : "active"}" data-value="off">OFF</button>
+          </div>
+        </div>
       </div>
       <button id="twop-start" class="main-button">START RACE <span>▶</span></button>
       <p class="twop-controls-note">
-        P1: W accelerate · A/D steer · S brake &nbsp;|&nbsp;
-        P2: ↑ accelerate · ←/→ steer · ↓ brake &nbsp;|&nbsp;
-        ESC pause · R restart. No drift, no boost — pure battle.
+        P1: W accelerate · A/D steer · S brake · SPACE handbrake drift &nbsp;|&nbsp;
+        P2: ↑ accelerate · ←/→ steer · ↓ brake · CTRL handbrake drift &nbsp;|&nbsp;
+        ESC pause · R restart. Slipstream behind the other car to gain speed.
       </p>`;
     insertRaceSection(section);
-    const carSelect1 = $("twop-car-1");
-    const carSelect2 = $("twop-car-2");
-    Object.values(CARS).forEach(car => {
-      const o1 = document.createElement("option");
-      o1.value = car.id;
-      o1.textContent = car.shortName;
-      carSelect1.appendChild(o1);
-      const o2 = document.createElement("option");
-      o2.value = car.id;
-      o2.textContent = car.shortName;
-      carSelect2.appendChild(o2);
+    renderTwoPlayerCourses();
+    ["p1", "p2"].forEach(p => {
+      const img = $("twop-preview-" + p);
+      if (img) setCarPortrait(img, (CARS[twopSel[p]] || CARS.ae86).model, getCarColor(CARS[twopSel[p]] || CARS.ae86));
     });
-    carSelect1.value = data.selectedCar;
-    carSelect2.value = "s13";
+    section.querySelectorAll(".twop-arrow").forEach(btn => {
+      btn.addEventListener("click", event => {
+        event.stopPropagation();
+        const player = btn.getAttribute("data-player");
+        const ids = Object.keys(CARS);
+        const cur = Math.max(0, ids.indexOf(twopSel[player]));
+        const dir = Number(btn.getAttribute("data-dir"));
+        twopSel[player] = ids[(cur + dir + ids.length) % ids.length];
+        data.twopCars = { ...data.twopCars, [player]: twopSel[player] };
+        saveGame();
+        const car = CARS[twopSel[player]];
+        const img = $("twop-preview-" + player);
+        if (img) setCarPortrait(img, car.model, getCarColor(car));
+        const card = btn.closest(".twop-car-card");
+        if (card) {
+          card.querySelector(".twop-car-name").textContent = car.shortName;
+          card.querySelectorAll(".twop-stat").forEach((row, i) => {
+            const val = [car.speed, car.acceleration, car.handling, car.drift][i];
+            const max = [215, 112, 99, 99][i];
+            row.querySelector(".twop-stat-fill").style.width = Math.round(clamp(val / max, 0, 1) * 100) + "%";
+          });
+        }
+      });
+    });
+    section.querySelectorAll(".twop-toggle-group").forEach(group => {
+      group.addEventListener("click", event => {
+        const btn = event.target.closest(".twop-toggle");
+        if (!btn) return;
+        group.querySelectorAll(".twop-toggle").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const id = group.id;
+        const value = btn.getAttribute("data-value");
+        if (id === "twop-race-type") {
+          saveTwopSetting("chase", value === "chase");
+          $("twop-chase-options")?.classList.toggle("twop-hidden", value !== "chase");
+        } else if (id === "twop-chase-head") {
+          saveTwopSetting("chaseHead", Number(value));
+        } else if (id === "twop-chase-role") {
+          saveTwopSetting("chaseChaser", Number(value));
+        } else if (id === "twop-collisions") {
+          saveTwopSetting("collisions", value);
+        } else if (id === "twop-ghosts") {
+          saveTwopSetting("ghosts", value === "on");
+        }
+      });
+    });
   }
 
   function renderTwoPlayerCourses() {
@@ -2948,11 +3077,6 @@
       startTwoPlayerFromSetup();
       return;
     }
-    const twopScreenButton = event.target.closest("#twoplayer-screen button");
-    if (twopScreenButton && !twopScreenButton.classList.contains("back-btn") && currentScreen === "twoplayer-screen") {
-      startTwoPlayerFromSetup();
-      return;
-    }
     if (event.target.closest("#trophy-menu-btn")) {
       openTrophies();
       return;
@@ -3107,6 +3231,18 @@
       showScreen("career-screen");
       return;
     }
+    if (event.target.closest("#result-ghost-btn")) {
+      if (data.testDriveReturn) endTestDrive();
+      if (last2PGhost) {
+        if (data.selectedCourse !== last2PGhost.course) {
+          data.selectedCourse = last2PGhost.course;
+          saveGame();
+        }
+        startRace(false, "timeattack");
+        race.ghost = { carId: last2PGhost.carId, samples: last2PGhost.samples };
+      }
+      return;
+    }
     if (event.target.closest("#result-menu-btn")) {
       if (data.testDriveReturn) endTestDrive();
       backToMenu();
@@ -3145,9 +3281,9 @@
 
   function startTwoPlayerFromSetup() {
     try {
-      const car1 = $("twop-car-1");
-      const car2 = $("twop-car-2");
-      startRace2P(car1?.value || data.selectedCar, car2?.value || "s13");
+      const car1 = twopSel.p1 || data.selectedCar;
+      const car2 = twopSel.p2 || "s13";
+      startRace2P(car1, car2);
     } catch (error) {
       console.error("2 player start failed:", error);
       alert("2 player race failed to start — see the console (F12) for details.");
@@ -3322,8 +3458,11 @@
   function buildMinimapPanelHTML(for2p = false) {
     if (for2p) {
       return `
-      <div id="hud-minimap-panel" style="position:absolute;left:50%;top:8px;transform:translateX(-50%);width:150px;height:150px;pointer-events:none;z-index:40;">
-        <canvas id="hud-minimap" width="140" height="140" style="display:block;width:140px;height:140px;"></canvas>
+      <div id="hud-minimap-panel-p1" style="position:absolute;left:10px;bottom:96px;width:126px;height:126px;pointer-events:none;z-index:40;">
+        <canvas id="hud-minimap-p1" width="118" height="118" style="display:block;width:118px;height:118px;"></canvas>
+      </div>
+      <div id="hud-minimap-panel-p2" style="position:absolute;right:10px;bottom:96px;width:126px;height:126px;pointer-events:none;z-index:40;">
+        <canvas id="hud-minimap-p2" width="118" height="118" style="display:block;width:118px;height:118px;"></canvas>
       </div>`;
     }
     return `
@@ -3335,6 +3474,10 @@
   function attachMinimapAndPause() {
     minimapCanvas = $("hud-minimap");
     minimapContext = minimapCanvas?.getContext("2d");
+    minimapCanvasP1 = $("hud-minimap-p1");
+    minimapContextP1 = minimapCanvasP1?.getContext("2d");
+    minimapCanvasP2 = $("hud-minimap-p2");
+    minimapContextP2 = minimapCanvasP2?.getContext("2d");
     pauseOverlay = $("race-pause-overlay");
 
     $("pause-resume-button")?.addEventListener("click", resumeRace);
@@ -3497,9 +3640,45 @@
         </div>
       </div>
       ${buildMinimapPanelHTML(true)}
+      <div id="sudden-death-vignette"></div>
       ${buildPauseOverlayHTML()}`;
     container.appendChild(hud);
     attachMinimapAndPause();
+  }
+
+  function showTwoPlayerVSIntro() {
+    const container = document.querySelector(".game-container");
+    if (!container) return;
+    container.querySelector("#twop-vs-intro")?.remove();
+    const car1 = CARS[race.p1CarId] || CARS.ae86;
+    const car2 = CARS[race.p2CarId] || CARS.s13;
+    const modeLine = race.chase
+      ? (race.chase.chaser === "p1" ? "CHASE · P1 MUST OVERTAKE" : "CHASE · P2 MUST OVERTAKE")
+      : "FIRST TO THE FINISH";
+    const intro = document.createElement("div");
+    intro.id = "twop-vs-intro";
+    intro.innerHTML = `
+      <div class="vs-side vs-p1">
+        <span class="vs-player-label">PLAYER 1</span>
+        <img id="vs-portrait-p1" alt="${car1.shortName}">
+        <span class="vs-car-name">${car1.shortName}</span>
+      </div>
+      <div class="vs-center">
+        <div class="vs-badge"><span>VS</span></div>
+        <div class="vs-mode">${modeLine}</div>
+      </div>
+      <div class="vs-side vs-p2">
+        <span class="vs-player-label">PLAYER 2</span>
+        <img id="vs-portrait-p2" alt="${car2.shortName}">
+        <span class="vs-car-name">${car2.shortName}</span>
+      </div>`;
+    container.appendChild(intro);
+    const img1 = intro.querySelector("#vs-portrait-p1");
+    const img2 = intro.querySelector("#vs-portrait-p2");
+    if (img1) setCarPortrait(img1, car1.model, getCarColor(car1));
+    if (img2) setCarPortrait(img2, car2.model, getCarColor(car2));
+    setTimeout(() => intro.classList.add("fading"), 1700);
+    setTimeout(() => intro.remove(), 2500);
   }
 
   // ---------------------------------------------------------
@@ -4059,11 +4238,26 @@
     race.radioPicked = false;
     race.radioDone = false;
     race.lateral = -0.9;
-    race.p2 = { distance: 0, speed: 0, lateral: 0.9, headingOffset: 0, steering: 0 };
+    race.p2 = { distance: 0, speed: 0, lateral: 0.9, headingOffset: 0, steering: 0, angVel: 0, lateralVel: 0, slipAngle: 0, driftBlend: 0, smCurv: 0, slipstream: 0 };
     race.ghost = null;
     race.ghostSamples = [];
+    race.ghostSamplesP1 = [];
+    race.ghostSamplesP2 = [];
+    race.ghostTimer = 0;
+    race.cornerSignP2 = null;
+    race.topSpeedP1 = 0;
+    race.topSpeedP2 = 0;
     race.endlessTrack = null;
     race.intro = null;
+
+    const tpSettings = data.settings.twoPlayer || defaultTwoPlayerSettings();
+    race.chase = null;
+    race.chaseDecided = false;
+    if (tpSettings.chase) {
+      race.chase = { chaser: tpSettings.chaseChaser === 1 ? "p1" : "p2", head: tpSettings.chaseHead };
+      if (race.chase.chaser === "p1") race.p2.distance = race.chase.head;
+      else race.distance = race.chase.head;
+    }
 
     resetCommonRaceState();
 
@@ -4074,14 +4268,18 @@
 
     showScreen("race-screen");
     createRaceHUD2P();
+    showTwoPlayerVSIntro();
 
-    hudText("race-course", currentCourse().name + " · VERSUS");
-    hudText("race-rival", "2 PLAYER BATTLE");
+    hudText("race-course", currentCourse().name + (race.chase ? " · CHASE" : " · VERSUS"));
+    hudText("race-rival", race.chase
+      ? (race.chase.chaser === "p1" ? "P1 CHASES · " + race.chase.head + " M" : "P2 CHASES · " + race.chase.head + " M")
+      : "2 PLAYER BATTLE");
     hudText("race-position", "—");
     hudText("hud-message", "3");
 
     updateRaceHUD2P();
-    drawMiniMap();
+    drawMiniMap("left");
+    drawMiniMap("right");
 
     race.animationFrame = requestAnimationFrame(loop);
   }
@@ -4205,7 +4403,7 @@
 
     race.keys[event.code] = true;
 
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ControlLeft", "ControlRight"].includes(event.code)) {
       event.preventDefault();
     }
   });
@@ -4456,9 +4654,20 @@
   }
 
   function collideTwoPlayers(dt) {
+    const contactMode = twopSetting("collisions");
+    if (contactMode === "none") return;
+
     const gap = race.distance - race.p2.distance;
     if (Math.abs(gap) > 5.4) return;
     if (Math.abs(race.lateral - race.p2.lateral) > 1.45) return;
+
+    if (contactMode === "clean") {
+      race.speed = Math.max(0, race.speed - 7 * dt);
+      race.p2.speed = Math.max(0, race.p2.speed - 7 * dt);
+      race.shake = Math.max(race.shake, 0.7);
+      spawnContactSparks(race.distance, race.lateral, race.p2.distance, race.p2.lateral, 0.3, 1);
+      return;
+    }
 
     const depth = 1 - Math.min(1, Math.abs(race.lateral - race.p2.lateral) / 1.45);
     const sideSign = race.lateral <= race.p2.lateral ? -1 : 1;
@@ -4864,21 +5073,58 @@
 
     if (input.brake) s.speed -= 105 * brakeMod * dt;
 
+    const driftKey = !!input.drift && s.speed > 30;
+    if (input.drift && !driftKey) s.speed = Math.max(0, s.speed - 16 * dt);
+
     s.speed = clamp(s.speed, 0, maxSpeed);
 
     const steeringInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    s.steering = lerp(s.steering, steeringInput, clamp(dt * 5.8, 0, 1));
+    s.steering = lerp(s.steering, steeringInput, clamp(dt * (driftKey ? 7.5 : 5.8), 0, 1));
 
     const speedMps = s.speed * KMH_TO_MPS;
     const curvature = getTrackCurvature(s.distance);
     const turnRate = 1.05 + (s.speed / 145) * 1.35;
 
-    s.headingOffset += (s.steering * turnRate - curvature * speedMps) * dt;
-    s.headingOffset *= Math.exp(-0.55 * dt);
+    if (s.angVel === undefined) s.angVel = 0;
+    if (s.lateralVel === undefined) s.lateralVel = 0;
+    if (s.slipAngle === undefined) s.slipAngle = 0;
+
+    s.smCurv = lerp(s.smCurv || 0, curvature, clamp(dt * 10, 0, 1));
+    const targetAngRate = s.steering * turnRate - s.smCurv * speedMps;
+    s.angVel = lerp(s.angVel, targetAngRate, clamp(10.5 * dt, 0, 1));
+    if (driftKey) s.angVel += s.steering * (6 + car.drift * 0.065) * dt;
+
+    s.headingOffset += s.angVel * dt;
+    const alignmentStrength = driftKey
+      ? 0.55
+      : 1.05 - 0.5 * (s.driftBlend || 0) + Math.min(0.6, 1.2 * Math.max(0, Math.abs(s.slipAngle) - 0.35));
+    s.headingOffset *= Math.exp(-alignmentStrength * dt);
     s.headingOffset = clamp(s.headingOffset, -1.15, 1.15);
 
-    const lateralGrip = 0.76 * gripMod;
-    s.lateral += speedMps * Math.sin(s.headingOffset) * lateralGrip * dt;
+    const travelAngle = Math.atan2(s.lateralVel, Math.max(6, speedMps));
+    s.slipAngle = s.headingOffset - travelAngle;
+    const wantDrift = s.speed > 25 && (driftKey || Math.abs(s.slipAngle) > 0.26);
+    s.driftBlend = clamp((s.driftBlend || 0) + (wantDrift ? 1 : -1) * dt * 4, 0, 1);
+    s.drifting = driftKey || s.driftBlend > 0.5;
+
+    const lateralGrip = 0.76 * gripMod * (1 + 0.26 * (s.driftBlend || 0));
+    let gripResponse = 3.4;
+    gripResponse *= 1 - 0.68 * (s.driftBlend || 0);
+    if (driftKey) gripResponse *= 0.32;
+    if (s.speed > 120) gripResponse *= 0.85;
+    const noseLateral = speedMps * Math.sin(s.headingOffset) * lateralGrip;
+    s.lateralVel += (noseLateral - s.lateralVel) * clamp(gripResponse * dt, 0, 1);
+
+    const iceDamp = -Math.log(0.955) * 60;
+    s.lateralVel *= Math.exp(-iceDamp * dt);
+    s.lateralVel += -s.lateral * 0.04 * dt;
+
+    if (s.speed < 25) {
+      s.lateralVel *= Math.exp(-3.5 * dt);
+      s.lateralVel += -s.lateral * 0.25 * dt;
+    }
+
+    s.lateral += s.lateralVel * dt;
 
     if (!steeringInput) {
       const centering = clamp(-s.lateral * 0.12, -0.65, 0.65);
@@ -4919,17 +5165,45 @@
       accel: race.keys.KeyW,
       brake: race.keys.KeyS,
       left: race.keys.KeyA,
-      right: race.keys.KeyD
+      right: race.keys.KeyD,
+      drift: !!race.keys.Space
     }, dt, gripMod, brakeMod, W * 0.25);
 
     stepTwoPlayerCar(race.p2, car2, {
       accel: race.keys.ArrowUp,
       brake: race.keys.ArrowDown,
       left: race.keys.ArrowLeft,
-      right: race.keys.ArrowRight
+      right: race.keys.ArrowRight,
+      drift: !!(race.keys.ControlLeft || race.keys.ControlRight)
     }, dt, gripMod, brakeMod, W * 0.75);
 
+    race.topSpeedP1 = Math.max(race.topSpeedP1 || 0, race.speed);
+    race.topSpeedP2 = Math.max(race.topSpeedP2 || 0, race.p2.speed);
+
+    applySlipstream(race, race.p2, dt);
+    applySlipstream(race.p2, race, dt);
+    updateCornerSign();
+
+    if (race.chase) {
+      const chaserS = race.chase.chaser === "p1" ? race : race.p2;
+      const leaderS = race.chase.chaser === "p1" ? race.p2 : race;
+      const chaserMax = race.chase.chaser === "p1" ? car1.speed : car2.speed;
+      const behind = leaderS.distance - chaserS.distance;
+      if (behind > 80 && chaserS.speed > 10) {
+        chaserS.speed = Math.min(chaserMax, chaserS.speed + 2.5 * dt);
+      }
+    }
+
     collideTwoPlayers(dt);
+
+    if ((race.driftBlend || 0) > 0.5 && race.speed > 35 && gfxLevel() >= 1) {
+      race.tireMarks.push({ distance: race.distance, lateral: race.lateral, alpha: 0.65 });
+      if (race.tireMarks.length > 380) race.tireMarks.shift();
+    }
+    if ((race.p2.driftBlend || 0) > 0.5 && race.p2.speed > 35 && gfxLevel() >= 1) {
+      race.tireMarks.push({ distance: race.p2.distance, lateral: race.p2.lateral, alpha: 0.65 });
+      if (race.tireMarks.length > 380) race.tireMarks.shift();
+    }
 
     if (currentSeason() === "winter" && gfxLevel() >= 1) {
       if (race.distance - race.lastMarkDistance > 1.4) {
@@ -4941,6 +5215,13 @@
         race.tireMarks.push({ distance: race.p2.distance, lateral: race.p2.lateral, alpha: 0.5 });
       }
       if (race.tireMarks.length > 380) race.tireMarks.splice(0, race.tireMarks.length - 380);
+    }
+
+    race.ghostTimer += dt;
+    while (race.ghostTimer >= GHOST_INTERVAL) {
+      race.ghostTimer -= GHOST_INTERVAL;
+      race.ghostSamplesP1.push({ d: race.distance, l: race.lateral, h: race.headingOffset });
+      race.ghostSamplesP2.push({ d: race.p2.distance, l: race.p2.lateral, h: race.p2.headingOffset });
     }
 
     raceView = "left";
@@ -4976,6 +5257,17 @@
     const p1Crossed = race.distance >= finishDistance;
     const p2Crossed = race.p2.distance >= finishDistance;
 
+    if (race.chase && !race.chaseDecided) {
+      const chaserDist = race.chase.chaser === "p1" ? race.distance : race.p2.distance;
+      const leaderDist = race.chase.chaser === "p1" ? race.p2.distance : race.distance;
+      if (chaserDist > leaderDist + 0.5) {
+        race.chaseDecided = true;
+        race.winner = race.chase.chaser;
+        finishRace();
+        return;
+      }
+    }
+
     if (p1Crossed || p2Crossed) {
       let winner;
       if (p1Crossed && p2Crossed) winner = d1prev >= d2prev ? "p1" : "p2";
@@ -4985,6 +5277,23 @@
       race.p2.distance = Math.min(race.p2.distance, finishDistance);
       race.winner = winner;
       finishRace();
+    }
+  }
+
+  function applySlipstream(leaderS, chaserS, dt) {
+    chaserS.slipstream = 0;
+    const g = leaderS.distance - chaserS.distance;
+    if (g <= 2 || g >= 16) return;
+    if (chaserS.speed < 40) return;
+    const latDiff = Math.abs(leaderS.lateral - chaserS.lateral);
+    if (latDiff >= 1.0) return;
+    const closeness = 1 - (g - 2) / 14;
+    const lineBonus = 1 - latDiff;
+    const strength = closeness * (0.5 + 0.5 * lineBonus);
+    const cap = leaderS.speed + 3;
+    if (chaserS.speed < cap) {
+      chaserS.speed = Math.min(cap, chaserS.speed + (4 + 5 * strength) * dt);
+      chaserS.slipstream = 0.4 + 0.6 * strength;
     }
   }
 
@@ -6237,12 +6546,35 @@
   // MINIMAP
   // ---------------------------------------------------------
 
-  function drawMiniMap() {
-    if (!minimapCanvas || !minimapContext) return;
+  function drawMiniMap(view) {
+    let canvas = minimapCanvas;
+    let mapCtx = minimapContext;
+    let selfDist = race.distance;
+    let selfLat = race.lateral;
+    let other = null;
+    let ringColor = "#35c8ff";
+    let selfGlow = "rgba(53,200,255,.9)";
+    let small = false;
+    if (race.mode === "2p") {
+      if (view === "right") {
+        canvas = minimapCanvasP2;
+        mapCtx = minimapContextP2;
+        selfDist = race.p2.distance;
+        selfLat = race.p2.lateral;
+        other = { dist: race.distance, lat: race.lateral, color: "#7fd4ff" };
+        ringColor = "#35d06a";
+        selfGlow = "rgba(53,208,106,.9)";
+      } else {
+        canvas = minimapCanvasP1;
+        mapCtx = minimapContextP1;
+        other = { dist: race.p2.distance, lat: race.p2.lateral, color: "#35d06a" };
+      }
+      small = true;
+      if (!canvas || !mapCtx) return;
+    } else if (!canvas || !mapCtx) return;
 
-    const mapCtx = minimapContext;
-    const mapW = minimapCanvas.width;
-    const mapH = minimapCanvas.height;
+    const mapW = canvas.width;
+    const mapH = canvas.height;
     const cx = mapW / 2;
     const cy = mapH / 2;
     const R = Math.min(mapW, mapH) / 2 - 4;
@@ -6274,7 +6606,7 @@
 
     const zoom = minimapZoom();
     const is2P = race.mode === "2p";
-    const playerDist = is2P ? (race.distance + race.p2.distance) / 2 : race.distance;
+    const playerDist = selfDist;
     const courseLength = currentCourse().length;
 
     const center = trackPosition(playerDist, 0);
@@ -6321,8 +6653,21 @@
       mapCtx.stroke();
     }
 
-    const showRival = !is2P && race.mode === "single" && !race.solo;
-    if (showRival) {
+    if (is2P && other) {
+      const op = trackPosition(other.dist, other.lat);
+      const oMap = toMap(op.x, op.y);
+      const odx = oMap.x - playerX;
+      const ody = oMap.y - playerY;
+      if (odx * odx + ody * ody < R * R) {
+        mapCtx.fillStyle = other.color;
+        mapCtx.strokeStyle = "rgba(0,0,0,.8)";
+        mapCtx.lineWidth = 1.5;
+        mapCtx.beginPath();
+        mapCtx.arc(oMap.x, oMap.y, 4.5, 0, Math.PI * 2);
+        mapCtx.fill();
+        mapCtx.stroke();
+      }
+    } else if (race.mode === "single" && !race.solo) {
       const rp = trackPosition(race.rivalDistance, race.rivalLateral);
       const rMap = toMap(rp.x, rp.y);
       const rdx = rMap.x - playerX;
@@ -6333,22 +6678,6 @@
         mapCtx.lineWidth = 1.5;
         mapCtx.beginPath();
         mapCtx.arc(rMap.x, rMap.y, 4.5, 0, Math.PI * 2);
-        mapCtx.fill();
-        mapCtx.stroke();
-      }
-    }
-
-    if (is2P) {
-      const p2 = trackPosition(race.p2.distance, race.p2.lateral);
-      const p2Map = toMap(p2.x, p2.y);
-      const pdx = p2Map.x - playerX;
-      const pdy = p2Map.y - playerY;
-      if (pdx * pdx + pdy * pdy < R * R) {
-        mapCtx.fillStyle = "#35d06a";
-        mapCtx.strokeStyle = "rgba(0,0,0,.8)";
-        mapCtx.lineWidth = 1.5;
-        mapCtx.beginPath();
-        mapCtx.arc(p2Map.x, p2Map.y, 4.5, 0, Math.PI * 2);
         mapCtx.fill();
         mapCtx.stroke();
       }
@@ -6370,9 +6699,9 @@
     mapCtx.restore();
 
     mapCtx.save();
-    mapCtx.shadowColor = "rgba(53,200,255,.55)";
+    mapCtx.shadowColor = selfGlow;
     mapCtx.shadowBlur = 9;
-    mapCtx.strokeStyle = "#35c8ff";
+    mapCtx.strokeStyle = ringColor;
     mapCtx.lineWidth = 3;
     mapCtx.beginPath();
     mapCtx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -6381,26 +6710,28 @@
 
     const remaining = courseLength - playerDist;
     mapCtx.textAlign = "center";
-    mapCtx.font = "bold 11px Orbitron, Arial, sans-serif";
+    mapCtx.font = (small ? "bold 9px" : "bold 11px") + " Orbitron, Arial, sans-serif";
     mapCtx.fillStyle = "#cfe9ff";
     mapCtx.fillText(
       race.mode === "endless"
         ? Math.floor(playerDist) + " M"
         : remaining > 0
-          ? "REMAINING " + (remaining / 1000).toFixed(1) + " KM"
+          ? (small ? (remaining / 1000).toFixed(1) + " KM" : "REMAINING " + (remaining / 1000).toFixed(1) + " KM")
           : "FINISH",
       cx,
-      cy - R + 24
+      cy - R + (small ? 20 : 24)
     );
 
-    mapCtx.font = "10px Orbitron, Arial, sans-serif";
-    mapCtx.fillStyle = "rgba(207,233,255,.75)";
-    mapCtx.fillText(currentCourse().name, cx, cy + R - 12);
+    if (!small) {
+      mapCtx.font = "10px Orbitron, Arial, sans-serif";
+      mapCtx.fillStyle = "rgba(207,233,255,.75)";
+      mapCtx.fillText(currentCourse().name, cx, cy + R - 12);
+    }
 
     mapCtx.save();
-    mapCtx.shadowColor = "rgba(53,200,255,.9)";
+    mapCtx.shadowColor = selfGlow;
     mapCtx.shadowBlur = 10;
-    mapCtx.fillStyle = "rgba(53,200,255,.45)";
+    mapCtx.fillStyle = selfGlow.replace(".9)", ".45)");
     mapCtx.beginPath();
     mapCtx.arc(playerX, playerY, 7.5, 0, Math.PI * 2);
     mapCtx.fill();
@@ -6415,49 +6746,59 @@
   // CORNER WARNING SIGN — red diamond, white arrow
   // ---------------------------------------------------------
 
-  function cornerAhead() {
+  function cornerAheadFor(fromDist) {
     let best = null;
-    for (let d = race.distance + 20; d <= race.distance + 120; d += 6) {
+    for (let d = fromDist + 20; d <= fromDist + 120; d += 6) {
       const c = getTrackCurvature(d);
       const abs = Math.abs(c);
       if (abs < 0.033) continue;
       if (!best || abs > Math.abs(best.c)) {
-        best = { c, dist: d - race.distance, sev: 3 };
+        best = { c, dist: d - fromDist, sev: 3 };
       }
     }
     return best;
   }
 
-  function updateCornerSign() {
-    const ahead = cornerAhead();
+  function updateCornerSignState(state, fromDist) {
+    const ahead = cornerAheadFor(fromDist);
     if (ahead && ahead.dist > 8) {
       const dir = ahead.c > 0 ? 1 : -1;
-      if (!race.cornerSign) {
-        race.cornerSign = { dir, sev: 3, until: race.elapsed + 1.2 };
-      } else {
-        race.cornerSign.dir = dir;
-        race.cornerSign.until = race.elapsed + 0.35;
+      if (!state) {
+        return { dir, sev: 3, until: race.elapsed + 1.2 };
       }
-    } else if (race.cornerSign && race.elapsed > race.cornerSign.until) {
-      race.cornerSign = null;
+      state.dir = dir;
+      state.until = race.elapsed + 0.35;
+      return state;
+    }
+    if (state && race.elapsed > state.until) return null;
+    return state;
+  }
+
+  function updateCornerSign() {
+    race.cornerSign = updateCornerSignState(race.cornerSign, race.distance);
+    if (race.mode === "2p") {
+      race.cornerSignP2 = updateCornerSignState(race.cornerSignP2, race.p2.distance);
     }
   }
 
-  function drawCornerSign() {
-    const sign = race.cornerSign;
+  function drawCornerSign(view = "full") {
+    const isSplit = view === "left" || view === "right";
+    const sign = view === "right" ? race.cornerSignP2 : race.cornerSign;
     if (!sign) return;
 
     const sev = sign.sev;
     const alpha = 1;
     const pulse = 0.82 + 0.18 * Math.sin(race.elapsed * 5.5);
 
-    const cx = W / 2;
-    const cy = 158;
-    const size = 27 + sev * 5;
+    const cx = view === "left" ? W * 0.25 : view === "right" ? W * 0.75 : W / 2;
+    const cy = isSplit ? 118 : 158;
+    const scale = isSplit ? 0.62 : 1;
+    const size = (27 + sev * 5) * scale;
 
     ctx.save();
     ctx.globalAlpha = alpha * pulse;
     ctx.translate(cx, cy);
+    if (isSplit) ctx.scale(scale, scale);
     ctx.rotate(Math.PI / 4);
 
     ctx.shadowColor = "rgba(255,45,45,.95)";
@@ -6770,6 +7111,23 @@
     }
   }
 
+  function drawPlayerNameTags() {
+    const camera = getCamera();
+    const pos1 = trackPosition(race.distance, race.lateral);
+    const s1 = worldToScreen(pos1.x, pos1.y, camera);
+    const pos2 = trackPosition(race.p2.distance, race.p2.lateral);
+    const s2 = worldToScreen(pos2.x, pos2.y, camera);
+    ctx.save();
+    ctx.font = "10px Orbitron, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#7fd4ff";
+    ctx.fillText("P1", s1.x, s1.y - 34);
+    ctx.fillStyle = "#8ef0a8";
+    ctx.fillText("P2", s2.x, s2.y - 34);
+    ctx.restore();
+  }
+
   function drawRace2PSplit() {
     [["left", 0], ["right", W / 2]].forEach(([view, x0]) => {
       raceView = view;
@@ -6791,6 +7149,13 @@
       drawSpeedEffects();
       drawWeather();
       ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, 0, W / 2, H);
+      ctx.clip();
+      drawPlayerNameTags();
+      drawCornerSign(view);
+      ctx.restore();
     });
     raceView = "full";
     drawLighting();
@@ -6804,7 +7169,8 @@
     ctx.fillStyle = "#8ef0a8";
     ctx.fillText("P2 · ARROWS", W * 0.75, 24);
 
-    drawMiniMap();
+    drawMiniMap("left");
+    drawMiniMap("right");
   }
 
   function drawRace() {
@@ -6950,13 +7316,22 @@
     hudText("hud-gap", Math.abs(gap) < 5 ? "EVEN" : Math.abs(Math.round(gap)) + "m");
     const leader = gap >= 0 ? "P1" : "P2";
     hudText("hud-position", leader);
-    hudText("hud-leader", leader);
+    hudText("hud-leader", race.chase
+      ? (race.chase.chaser === "p1" ? "P1 CHASES" : "P2 CHASES")
+      : leader);
     hudText("race-position", leader);
 
     const courseLength = currentCourse().length;
     const progress = clamp(Math.max(race.distance, race.p2.distance) / courseLength * 100, 0, 100);
     hudWidth("hud-progress", progress);
     hudText("hud-lap-distance", Math.round(progress) + "%");
+
+    const vignette = $("sudden-death-vignette");
+    if (vignette) {
+      const nearEnd = courseLength - Math.max(race.distance, race.p2.distance) < 500;
+      const closeRace = Math.abs(gap) < 15;
+      vignette.classList.toggle("active", nearEnd && closeRace && !race.paused);
+    }
 
     let message = "";
     if (race.resumeCountdown !== null) {
@@ -7155,8 +7530,22 @@
     lastResult = {
       mode: "2p",
       winner: race.winner || "p1",
-      time: race.elapsed
+      time: race.elapsed,
+      gap: Math.abs(race.distance - race.p2.distance),
+      topSpeedP1: Math.round(race.topSpeedP1 || 0),
+      topSpeedP2: Math.round(race.topSpeedP2 || 0),
+      chase: !!race.chase,
+      chaseChaser: race.chase ? race.chase.chaser : null
     };
+    if (twopSetting("ghosts") && (race.ghostSamplesP1?.length || 0) > 20) {
+      const winnerSamples = lastResult.winner === "p1" ? race.ghostSamplesP1 : race.ghostSamplesP2;
+      last2PGhost = {
+        course: currentCourse().id,
+        carId: lastResult.winner === "p1" ? race.p1CarId : race.p2CarId,
+        samples: winnerSamples,
+        time: race.elapsed
+      };
+    }
     showResults();
   }
 
@@ -7300,6 +7689,67 @@
 
     if ($("result-title")) $("result-title").textContent = title;
     if ($("result-subtitle")) $("result-subtitle").textContent = subtitle;
+
+    let podium = $("result-podium");
+    if (isTwoPlayer) {
+      if (!podium) {
+        podium = document.createElement("div");
+        podium.id = "result-podium";
+        const content = document.querySelector(".result-content");
+        if (content) content.insertBefore(podium, $("result-time")?.parentNode || content.firstChild);
+      }
+      const w = lastResult.winner === "p1" ? "p1" : "p2";
+      const l = w === "p1" ? "p2" : "p1";
+      const carW = CARS[w === "p1" ? race.p1CarId : race.p2CarId] || CARS.ae86;
+      const carL = CARS[l === "p1" ? race.p1CarId : race.p2CarId] || CARS.s13;
+      const chaseNote = lastResult.chase
+        ? (lastResult.winner === lastResult.chaseChaser ? "THE CHASER CAUGHT THEM." : "THE LEADER HELD THEM OFF.")
+        : `WINNING MARGIN: ${lastResult.gap < 1 ? "PHOTO FINISH" : Math.round(lastResult.gap) + " M"}`;
+      podium.innerHTML = `
+        <div class="podium-banner">
+          <div class="podium-stripe"></div>
+          <h2 class="podium-title">${w === "p1" ? "PLAYER 1" : "PLAYER 2"} <em>WINS</em></h2>
+          <p class="podium-sub">${chaseNote} · ${formatTime(lastResult.time)}</p>
+        </div>
+        <div class="podium-cars">
+          <div class="podium-card ${w === "p1" ? "winner" : ""}">
+            <span class="podium-tag">P1 ${w === "p1" ? "· WINNER" : ""}</span>
+            <img id="podium-car-p1" alt="${carW.shortName}">
+            <span class="podium-car-name">${w === "p1" ? carW.shortName : carL.shortName}</span>
+            <span class="podium-stat">TOP SPEED ${w === "p1" ? lastResult.topSpeedP1 : lastResult.topSpeedP1} ${speedUnitLabel()}</span>
+          </div>
+          <div class="podium-vs">VS</div>
+          <div class="podium-card ${w === "p2" ? "winner" : ""}">
+            <span class="podium-tag">P2 ${w === "p2" ? "· WINNER" : ""}</span>
+            <img id="podium-car-p2" alt="${carL.shortName}">
+            <span class="podium-car-name">${w === "p2" ? carW.shortName : carL.shortName}</span>
+            <span class="podium-stat">TOP SPEED ${w === "p2" ? lastResult.topSpeedP2 : lastResult.topSpeedP2} ${speedUnitLabel()}</span>
+          </div>
+        </div>`;
+      const p1img = $("podium-car-p1");
+      const p2img = $("podium-car-p2");
+      if (p1img) setCarPortrait(p1img, (CARS[race.p1CarId] || CARS.ae86).model, getCarColor(CARS[race.p1CarId] || CARS.ae86));
+      if (p2img) setCarPortrait(p2img, (CARS[race.p2CarId] || CARS.s13).model, getCarColor(CARS[race.p2CarId] || CARS.s13));
+    } else if (podium) {
+      podium.remove();
+    }
+
+    let ghostBtn = $("result-ghost-btn");
+    if (isTwoPlayer && last2PGhost && last2PGhost.course === data.selectedCourse) {
+      if (!ghostBtn) {
+        ghostBtn = document.createElement("button");
+        ghostBtn.id = "result-ghost-btn";
+        ghostBtn.className = "secondary-button";
+        ghostBtn.style.maxWidth = "340px";
+        ghostBtn.style.width = "100%";
+        const cont = $("continue-btn");
+        if (cont) cont.insertAdjacentElement("beforebegin", ghostBtn);
+      }
+      ghostBtn.textContent = `RACE THE WINNER'S GHOST · ${formatTime(last2PGhost.time)}`;
+      ghostBtn.style.display = "block";
+    } else if (ghostBtn) {
+      ghostBtn.remove();
+    }
 
     if ($("result-time")) {
       $("result-time").textContent = isEndless ? lastResult.dist + " M" : formatTime(lastResult.time);
@@ -7495,10 +7945,18 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.2.1";
-  const BUILD_TAG = "v" + GAME_VERSION + " TUNED BOSSES";
+  const GAME_VERSION = "1.3";
+  const BUILD_TAG = "v" + GAME_VERSION + " TANDEM BATTLE";
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.3", date: "2026-12-15", name: "TANDEM BATTLE", items: [
+      "2P total rework: handbrake drift (SPACE for P1, CTRL for P2), slipstream, mini-map for each player, hairpin warning arrows on both sides",
+      "New 2P menu: garage-style car browsers with previews and stat bars, plus race toggles",
+      "Race types: STANDARD or CHASE — the chaser must overtake before the leader finishes (250/400/600 m head start)",
+      "Contact rules: BUMP, CLEAN, or NONE — chosen in the 2P menu",
+      "Winner's podium in start-menu style + VS intro before every battle, name tags, and a sudden-death red pulse in the final 500 m",
+      "Ghost rematch: race the winner's ghost after any 2P battle (toggleable)"
+    ] },
     { version: "1.2.1", date: "2026-12-15", name: "TUNED BOSSES", items: [
       "Bosses start 35 m behind you and can be out-launched off the line",
       "Bosses brake into corners by physics — no more ungodly hairpin speeds",

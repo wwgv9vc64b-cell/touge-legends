@@ -3,6 +3,19 @@
 Big updates get a version and a section here. Small tweaks (effects, balance
 numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 
+## 1.3 — 2026-12-15
+
+**Tandem Battle.** The biggest 2-Player update yet. Handbrake drift finally
+comes to versus (SPACE for P1, CTRL for P2), each player gets their own
+mini-map and their own hairpin warning arrows, and slipstream lets you tuck
+in behind the other car for free speed. The setup screen got rebuilt in the
+garage's style — carousel car browsers with previews and stat bars — with
+toggles for contact rules (BUMP / CLEAN / NONE) and a new CHASE race type
+where the chaser must overtake before the leader reaches the finish. Races
+open with a VS intro, end on a start-menu-styled winner's podium, name tags
+float over both cars, and the last 500 m of a close fight pulses red. After
+any battle you can race the winner's ghost solo.
+
 ## 1.2.1 — 2026-12-15
 
 **Tuned Bosses.** Every boss balance request in one drop: bosses now start

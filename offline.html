@@ -6444,9 +6444,9 @@ text-shadow: 2px 3px 0 #d74700;
         targetSpeed = Math.min(targetSpeed, Math.max(60, race.speed * 0.82));
       } else if (gap > 0) {
         const chase = clamp(gap / 200, 0, 1);
-        const chaseSpeed = Math.min(race.speed * (1 + chase * 0.10) + 2, playerMax * 1.02);
+        const chaseSpeed = Math.min(race.speed * (1 + chase * 0.04), playerMax * 0.97);
         targetSpeed = Math.max(targetSpeed, chaseSpeed);
-        chaserCap = Math.max(chaserCap, chaseSpeed + 2);
+        chaserCap = Math.min(Math.max(chaserCap, chaseSpeed + 2), playerMax * 0.97 + 2);
       } else if (race.elapsed > 6) {
         const lead = clamp(-gap / 150, 0, 1);
         targetSpeed = Math.min(targetSpeed, Math.max(60, race.rivalSpeed * (1 - lead * 0.35) - lead * 10));

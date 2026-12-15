@@ -2016,7 +2016,7 @@
 
   function twopCarStat(label, value, max, hue) {
     const pct = Math.round(clamp(value / max, 0, 1) * 100);
-    return `<div class="twop-stat"><span>${label}</span><div class="twop-stat-track"><div class="twop-stat-fill" style="width:${pct}%;background:${hue}"></div></div></div>`;
+    return `<div class="twop-stat"><span>${label}</span><div class="twop-stat-track"><div class="twop-stat-fill" style="width:${pct}%;background:${hue}"></div></div><b class="twop-stat-val">${value}</b></div>`;
   }
 
   function twopCarCardHTML(player) {
@@ -2056,7 +2056,7 @@
       <h3 class="subheading">CHOOSE YOUR MACHINES</h3>
       <div class="twop-cars">
         ${twopCarCardHTML("p1")}
-        <div class="twop-vs-divider"><span>BATTLE</span></div>
+        <div class="twop-vs-divider"><span class="twop-vs-badge"><i>VS</i></span></div>
         ${twopCarCardHTML("p2")}
       </div>
       <div class="twop-options">
@@ -2126,6 +2126,8 @@
             const val = [car.speed, car.acceleration, car.handling, car.drift][i];
             const max = [215, 112, 99, 99][i];
             row.querySelector(".twop-stat-fill").style.width = Math.round(clamp(val / max, 0, 1) * 100) + "%";
+            const valEl = row.querySelector(".twop-stat-val");
+            if (valEl) valEl.textContent = val;
           });
         }
       });

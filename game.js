@@ -248,7 +248,7 @@
     akina: { id: "akina", name: "AKINA DOWNHILL", location: "GUNMA, JAPAN", difficulty: 1, length: 1500, repRequired: 0, description: "The legendary home mountain.", opponents: ["itsuki", "keisuke", "ryosuke"], sky: "#182b48", grass: "#183b25", road: "#353535" },
     shomaru: { id: "shomaru", name: "SHOMARU PASS", location: "SAITAMA, JAPAN", difficulty: 2, length: 1650, repRequired: 1500, description: "A narrow, technical mountain pass.", opponents: ["wataru", "takeshi", "mako"], sky: "#263b52", grass: "#24402b", road: "#383838" },
     myogi: { id: "myogi", name: "MYOGI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 1900, repRequired: 6000, description: "The Night Kids' home ground. Corners everywhere.", opponents: ["keisuke", "takeshi", "daiki"], sky: "#2c3f4e", grass: "#20402a", road: "#3a3a3a" },
-    usui: { id: "usui", name: "USUI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 2150, repRequired: 9000, description: "Blind sweepers and cedar walls. Impact Blue territory.", opponents: ["mako_sayuki"], sky: "#2b3f55", grass: "#22412c", road: "#3c3c3c" },
+    usui: { id: "usui", name: "USUI PASS", location: "GUNMA, JAPAN", difficulty: 3, length: 2150, repRequired: 9000, description: "Blind sweepers, tight hairpins and cedar walls. Impact Blue territory.", opponents: ["mako_sayuki"], sky: "#2b3f55", grass: "#22412c", road: "#3c3c3c" },
     akagi: { id: "akagi", name: "AKAGI MOUNTAIN", location: "GUNMA, JAPAN", difficulty: 3, length: 1800, repRequired: 14000, description: "The Takahashi brothers' turf. Emperor has arrived.", opponents: ["keisuke", "ryosuke", "sudo"], sky: "#243b50", grass: "#1e3d27", road: "#393939" },
     irohazaka: { id: "irohazaka", name: "IROHAZAKA", location: "TOCHIGI, JAPAN", difficulty: 4, length: 1750, repRequired: 18000, description: "Hairpin stacked on hairpin. Home of the jump.", opponents: ["kai", "sudo"], sky: "#2e4152", grass: "#1f3a26", road: "#373737" },
     happogahara: { id: "happogahara", name: "HAPPOGAHARA", location: "IBARAKI, JAPAN", difficulty: 5, length: 2400, repRequired: 22000, description: "Fast corners and the Todo school's proving ground.", opponents: ["todo", "smiley", "rival"], sky: "#34465b", grass: "#25422b", road: "#414141" },
@@ -2160,7 +2160,8 @@
     const list = $("twop-course-list");
     if (!list) return;
     list.innerHTML = "";
-    regularCourses().forEach(course => {
+    const courses = regularCourses().concat(Object.values(COURSES).filter(course => course.finalStage));
+    courses.forEach(course => {
       const selected = data.selectedCourse === course.id;
       const card = document.createElement("div");
       card.className = "course-card";
@@ -3724,7 +3725,7 @@
   const TRACK_SETTINGS = {
     akina: { segments: [["S", 55], ["T", 0.52, 80], ["S", 42], ["T", -0.62, 70], ["S", 60], ["T", 0.46, 95], ["S", 38], ["T", -0.58, 75], ["S", 52], ["T", 2.45, 20], ["S", 30], ["T", -0.50, 85], ["S", 58], ["T", 0.60, 72], ["S", 40], ["T", -0.66, 68], ["S", 48], ["T", -2.40, 21], ["S", 36], ["T", 0.54, 88], ["S", 62], ["T", -0.48, 90], ["S", 34], ["T", 0.70, 65], ["S", 56], ["T", 0.44, 100], ["S", 44], ["T", -0.60, 78]] },
     myogi: { segments: [["S", 70], ["T", 0.55, 75], ["S", 45], ["T", -0.50, 85], ["S", 55], ["T", 0.62, 68], ["S", 40], ["T", -0.55, 80], ["S", 65], ["T", 2.50, 20], ["S", 35], ["T", 0.48, 90], ["S", 50], ["T", -0.60, 72], ["S", 42], ["T", -2.45, 21], ["S", 60], ["T", 0.52, 82], ["S", 38], ["T", -0.68, 66], ["S", 58], ["T", 0.45, 95], ["S", 46], ["T", 0.58, 74]] },
-    usui: { segments: [["S", 90], ["T", 0.58, 88], ["S", 70], ["T", -0.63, 82], ["S", 85], ["T", 0.52, 96], ["S", 60], ["T", -0.69, 74], ["S", 95], ["T", 0.58, 92], ["S", 55], ["T", -0.58, 78], ["S", 80], ["T", 0.63, 88], ["S", 65], ["T", -0.52, 100], ["S", 75], ["T", 0.60, 82], ["S", 50], ["T", -0.67, 76]] },
+    usui: { segments: [["S", 78], ["T", 0.70, 66], ["S", 52], ["T", -0.76, 60], ["S", 66], ["T", 2.60, 17], ["S", 40], ["T", 0.66, 70], ["S", 80], ["T", -0.72, 62], ["S", 44], ["T", 0.80, 56], ["S", 58], ["T", -2.60, 18], ["S", 36], ["T", 0.74, 60], ["S", 70], ["T", -0.70, 68], ["S", 48], ["T", 2.60, 17], ["S", 42], ["T", -0.76, 62], ["S", 64], ["T", 0.68, 72]] },
     akagi: { segments: [["S", 80], ["T", 0.55, 75], ["S", 50], ["T", -0.60, 70], ["S", 65], ["T", 0.50, 85], ["S", 45], ["T", -0.55, 80], ["S", 70], ["T", 2.50, 20], ["S", 40], ["T", 0.60, 75], ["S", 55], ["T", -0.50, 90], ["S", 35], ["T", -2.45, 21], ["S", 60], ["T", 0.55, 78], ["S", 42], ["T", -0.62, 70]] },
     irohazaka: { segments: [["S", 45], ["T", 2.60, 17], ["S", 30], ["T", -2.60, 17], ["S", 40], ["T", 2.55, 18], ["S", 28], ["T", -2.60, 16], ["S", 50], ["T", 0.60, 60], ["S", 35], ["T", -2.60, 18], ["S", 30], ["T", 2.60, 17], ["S", 42], ["T", -0.50, 70], ["S", 32], ["T", 2.55, 18], ["S", 26], ["T", -2.60, 16]] },
     shomaru: { hairpinRadius: 15, straights: [70, 110, 85, 140, 65, 100, 75], sweepRadius: 78, sweepAngles: [0.62, -0.55, 0.48, -0.68], sweepEvery: 2 },
@@ -3854,7 +3855,13 @@
 
   function activeTrack() {
     if (race.mode === "endless" && race.endlessTrack) return race.endlessTrack;
+    if (race.mode === "2p" && race.chaseTrack) return race.chaseTrack;
     return getTrack(data.selectedCourse);
+  }
+
+  function raceCourseLength() {
+    if (race.mode === "2p" && race.chaseTrack && race.chaseLength) return race.chaseLength;
+    return currentCourse().length;
   }
 
   function sampleTrack(distance) {
@@ -4255,13 +4262,18 @@
     const tpSettings = data.settings.twoPlayer || defaultTwoPlayerSettings();
     race.chase = null;
     race.chaseDecided = false;
+    race.chaseTrack = null;
+    race.chaseLength = 0;
     if (tpSettings.chase) {
       race.chase = { chaser: tpSettings.chaseChaser === 1 ? "p1" : "p2", head: tpSettings.chaseHead };
+      race.chaseLength = currentCourse().length + 2500;
+      race.chaseTrack = buildTrackPoints(TRACK_SETTINGS[currentCourse().id] || TRACK_SETTINGS.akina, race.chaseLength);
       if (race.chase.chaser === "p1") race.p2.distance = race.chase.head;
       else race.distance = race.chase.head;
     }
 
     resetCommonRaceState();
+    race.countdownTimer = 2.6;
 
     data.stats.races++;
     const carTally = data.stats.carRaces;
@@ -5260,7 +5272,7 @@
     updateCamera(dt);
     updateRaceHUD2P();
 
-    const finishDistance = currentCourse().length;
+    const finishDistance = raceCourseLength();
     const p1Crossed = race.distance >= finishDistance;
     const p2Crossed = race.p2.distance >= finishDistance;
 
@@ -5581,7 +5593,7 @@
   // ---------------------------------------------------------
 
   function updateSectionTimes() {
-    const total = currentCourse().length;
+    const total = raceCourseLength();
     const newSection = Math.min(2, Math.floor(race.distance / (total / 3)));
     if (newSection !== race.section) {
       race.section = newSection;
@@ -6614,7 +6626,7 @@
     const zoom = minimapZoom();
     const is2P = race.mode === "2p";
     const playerDist = selfDist;
-    const courseLength = currentCourse().length;
+    const courseLength = raceCourseLength();
 
     const center = trackPosition(playerDist, 0);
     const theta = Math.atan2(center.tx, -center.ty);
@@ -7328,7 +7340,7 @@
       : leader);
     hudText("race-position", leader);
 
-    const courseLength = currentCourse().length;
+    const courseLength = raceCourseLength();
     const progress = clamp(Math.max(race.distance, race.p2.distance) / courseLength * 100, 0, 100);
     hudWidth("hud-progress", progress);
     hudText("hud-lap-distance", Math.round(progress) + "%");
@@ -7532,7 +7544,7 @@
     race.paused = false;
     race.resumeCountdown = null;
     if (pauseOverlay) pauseOverlay.style.display = "none";
-    data.stats.km += currentCourse().length;
+    data.stats.km += raceCourseLength();
     saveGame();
     lastResult = {
       mode: "2p",

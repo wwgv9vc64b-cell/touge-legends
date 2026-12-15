@@ -230,14 +230,14 @@
     s13: { id: "s13", name: "Nissan Silvia S13", shortName: "SILVIA S13", price: 28000, speed: 170, acceleration: 88, handling: 87, drift: 92, color: "#eeeeee", model: "s13", unlockRival: "iketani", repRequired: 6000, description: "A balanced rear-wheel-drive coupe." },
     fd3s: { id: "fd3s", name: "Mazda RX-7 FD3S", shortName: "RX-7 FD3S", price: 40000, speed: 188, acceleration: 90, handling: 90, drift: 82, color: "#f5a623", model: "fd3s", unlockRival: "keisuke", repRequired: 20000, stockTurbo: true, description: "Twin-turbo rotary. Furious, but not unbeatable." },
     ek9: { id: "ek9", name: "Honda Civic Type R EK9", shortName: "CIVIC EK9", price: 34000, speed: 165, acceleration: 90, handling: 96, drift: 75, color: "#ffffff", model: "ek9", unlockRival: "todo", repRequired: 15000, description: "Lightweight FWD hatchback, Todo-school tuned." },
-    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "KENTA'S S15", price: 46000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, stockTurbo: true, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
+    s15: { id: "s15", name: "Nissan Silvia S15 — Kenta Nakamura Spec", shortName: "SILVIA S15", price: 46000, speed: 190, acceleration: 89, handling: 88, drift: 85, color: "#ff8c1a", model: "s15", unlockRival: "daiki", repRequired: 18000, stockTurbo: true, description: "Kenta Nakamura's street-spec Silvia. Loud, sharp, and always in your mirrors." },
     celica: { id: "celica", name: "Toyota Celica GT-Four", shortName: "CELICA GT-FOUR", price: 44000, speed: 185, acceleration: 88, handling: 89, drift: 70, color: "#3c6e4f", model: "celica", unlockRival: "tsuyoshi", repRequired: 20000, stockTurbo: true, description: "Turbo AWD rally coupe. Laughs at snow." },
     evo3: { id: "evo3", name: "Mitsubishi Lancer Evolution III", shortName: "LANCER EVO III", price: 48000, speed: 192, acceleration: 93, handling: 91, drift: 70, color: "#24282e", model: "evo3", unlockRival: "sudo", repRequired: 28000, stockTurbo: true, description: "Emperor's rally machine. Cold, precise, brutal." },
     r32: { id: "r32", name: "Nissan Skyline GT-R R32", shortName: "SKYLINE R32", price: 52000, speed: 205, acceleration: 96, handling: 91, drift: 72, color: "#263d77", model: "r32", unlockRival: "takeshi", repRequired: 24000, stockTurbo: true, description: "High-performance AWD coupe. Godzilla." },
     evo4: { id: "evo4", name: "Mitsubishi Lancer Evolution IV", shortName: "LANCER EVO IV", price: 55000, speed: 200, acceleration: 95, handling: 92, drift: 68, color: "#dfe3e6", model: "evo4", unlockRival: "rival", repRequired: 32000, stockTurbo: true, description: "Rally-bred AWD monster that devours switchbacks." },
-    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "TAKUMI'S AE86", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 120000, secret: true, noTurbo: true, fourage: true, perk: { rep: 0.05, label: "GUTTER TECHNIQUE — +5% REP FROM EVERY RACE" }, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
-    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "BUNTA'S 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 150000, secret: true, stockTurbo: true, perk: { money: 0.10, label: "CIGARETTE-BREAK PACE — +10% ¥ FROM EVERY WIN" }, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
-    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "SHINJI'S LEVIN", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 200000, secret: true, noTurbo: true, fourage: true, perk: { grip: 0.05, label: "KANAGAWA LINE — +5% CORNERING GRIP" }, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
+    takumi86: { id: "takumi86", name: "Toyota Trueno AE86 — Project D Spec", shortName: "AE86 PROJECT D", price: 0, speed: 200, acceleration: 108, handling: 99, drift: 99, color: "#f2f2ee", model: "takumi86", unlockRival: "takumi", repRequired: 120000, secret: true, noTurbo: true, fourage: true, perk: { rep: 0.05, label: "GUTTER TECHNIQUE — +5% REP FROM EVERY RACE" }, description: "Carbon hood, stripped interior, 11,000 RPM. The ghost of Akina." },
+    b22b: { id: "b22b", name: "Subaru Impreza 22B STi", shortName: "IMPREZA 22B", price: 0, speed: 215, acceleration: 112, handling: 98, drift: 80, color: "#2b4c9b", model: "b22b", unlockRival: "bunta", repRequired: 150000, secret: true, stockTurbo: true, perk: { money: 0.10, label: "CIGARETTE-BREAK PACE — +10% ¥ FROM EVERY WIN" }, description: "The fastest thing on Akina. Drive it like Bunta: calmly." },
+    "shinji-levin": { id: "shinji-levin", name: "Toyota Corolla Levin AE86 — Inui Spec", shortName: "LEVIN AE86", price: 0, speed: 190, acceleration: 97, handling: 99, drift: 93, color: "#eeeeea", model: "shinji-levin", unlockRival: "shinji", repRequired: 200000, secret: true, noTurbo: true, fourage: true, perk: { grip: 0.05, label: "KANAGAWA LINE — +5% CORNERING GRIP" }, description: "Looks completely stock. Isn't. Corner speed that shouldn't be possible — the kid from Kanagawa only loses once." }
   };
 
   // ---------------------------------------------------------
@@ -1831,6 +1831,10 @@
       if (el) el.classList.toggle("hidden", screenId !== id);
     });
     currentScreen = id;
+    if (id === "main-menu") {
+      const heroCar = $("hero-car-name");
+      if (heroCar) heroCar.textContent = currentCar().shortName;
+    }
     if (id === "race-screen" && typeof applyDisplayScale === "function") {
       requestAnimationFrame(applyDisplayScale);
     }
@@ -7964,10 +7968,17 @@
     startTestDrive, endTestDrive, sellCar, toggleFullscreen
   };
 
-  const GAME_VERSION = "1.3";
-  const BUILD_TAG = "v" + GAME_VERSION + " TANDEM BATTLE";
+  const GAME_VERSION = "1.4";
+  const BUILD_TAG = "v" + GAME_VERSION + " TUNED ECONOMY";
   const CLOUD_DB_URL = "https://touge-legends-2c36e-default-rtdb.firebaseio.com";
   const RELEASES = [
+    { version: "1.4", date: "2026-12-15", name: "TUNED ECONOMY", items: [
+      "Economy rebalance: reputation and yen rewards re-tuned from the first race to the final bosses",
+      "Cars cost less and secret cars are reachable again, but you can only skip one or two cars ahead",
+      "Grinding early rivals for money is out — beating harder drivers is the way to get rich",
+      "Losing a race no longer drains reputation",
+      "Start menu shows your current car; garage shows car names, not racer names"
+    ] },
     { version: "1.3", date: "2026-12-15", name: "TANDEM BATTLE", items: [
       "2P total rework: handbrake drift (SPACE for P1, RIGHT SHIFT for P2), slipstream, mini-map for each player, hairpin warning arrows on both sides",
       "New 2P menu: garage-style car browsers with previews and stat bars, plus race toggles",

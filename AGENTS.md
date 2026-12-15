@@ -162,6 +162,11 @@ All three end up at the same top-tier AI tuning (§6.4) once you reach the boss 
 
 `CARS` (~line 222) is the garage buy list — 16 cars, from the ae85 to the 22B and Evo III/IV.
 Cars are **bought with reputation**, never won (owner explicitly removed win-to-earn).
+`shortName` is the display label everywhere (hero menu, garage, 2P name tags, podium) —
+it must be a **car** name, never a racer name (owner request: KENTA'S S15 → SILVIA S15,
+TAKUMI'S AE86 → AE86 PROJECT D, BUNTA'S 22B → IMPREZA 22B, SHINJI'S LEVIN → LEVIN AE86).
+The start-menu hero label (`#hero-car-name`) always shows the selected car — update it in
+`showScreen` if you touch main-menu rendering.
 Garage preview art is top-down crops; Evo III (black) and Evo IV (silver) use the owner's
 uploaded ink-style panels — original uploads live in `/tmp/agent-files/session-uploads-*/`
 (may be gone between sessions; the sprites in `img/` are canonical).
@@ -320,7 +325,8 @@ variants) derive from upcoming curvature sign; 2P needs them mirrored on both mi
 - `GAME_VERSION` ("1.3"), `BUILD_TAG` ("v1.3 TANDEM BATTLE"), `RELEASES` array (~7950), and
   `CHANGELOG.md`. In-game the title shows BUILD_TAG; a releases panel lists RELEASES.
 - Past versions: v1.0 launch, v1.1 (2P foundations, 2026-12-14), v1.2 THE LAST MOUNTAIN
-  (Tsubaki + Shinji, 2026-12-15), v1.2.x fixes, v1.3 TANDEM BATTLE (full 2P rework).
+  (Tsubaki + Shinji, 2026-12-15), v1.2.x fixes, v1.3 TANDEM BATTLE (full 2P rework),
+  v1.4 TUNED ECONOMY (economy rebalance, 2026-12-15).
 - Silent-fix rule: only bump for content/mode-level updates (§1.3).
 
 ### 5.9 External services

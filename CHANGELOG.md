@@ -3,6 +3,19 @@
 Big updates get a version and a section here. Small tweaks (effects, balance
 numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 
+## 1.4 — 2026-12-15
+
+**Tuned Economy.** The whole progression got rebalanced. The big fix: drift
+score no longer converts into reputation at full rate (that one line was why
+saves could hit 700,000+ REP). Early rivals pay much less, you start with
+¥4,000 instead of ¥15,000, and cars cost a bit less — so you work your way up
+car by car instead of skipping to an RX-7 in an afternoon. Beating harder
+drivers is now the way to get rich, losing doesn't drain reputation anymore,
+and the secret cars (Takumi's AE86, Bunta's 22B, Shinji's Levin) are reachable
+again by grinding NG+ rematches. Small extras: the start menu now shows the
+car you're driving, and the garage shows car names (SILVIA S15) instead of
+racer names (KENTA'S S15). Your save, money, cars and progress all carry over.
+
 ## 1.3 — 2026-12-15
 
 **Tandem Battle.** The biggest 2-Player update yet. Handbrake drift finally

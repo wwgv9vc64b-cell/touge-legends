@@ -3,6 +3,18 @@
 Big updates get a version and a section here. Small tweaks (effects, balance
 numbers, sprite touch-ups, bug fixes) ship silently — no version, no entry.
 
+## 1.5 — 2026-12-15
+
+**Turbo Boost.** Boost got rules. From now on only cars with a turbo can
+boost — turbo-equipped cars boost out of the box, everyone else has to buy a
+TURBO KIT first, and the naturally aspirated legends (AE86, AE85) never get
+one. Holding SHIFT to boost now also costs you some handling while it's
+active, so boosting through a corner is a real gamble instead of a free
+shortcut. At the dealer, normal cars cost about 15% more, and the three boss
+cars became true endgame trophies: Takumi's AE86 at 500,000 REP, Bunta's 22B
+at 650,000 and Shinji's Levin at 800,000. Your save, money and cars carry
+over as always.
+
 ## 1.4 — 2026-12-15
 
 **Tuned Economy.** The whole progression got rebalanced. The big fix: drift

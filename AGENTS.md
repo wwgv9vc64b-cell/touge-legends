@@ -221,6 +221,11 @@ handful of constants — learn these names, the owner's requests map directly on
 - `STEER_ANGULAR_ACCEL = 10.5` — how fast the car can rotate.
 - `THRUST_PULL_FACTOR = 0.95` — throttle force curve.
 - Handbrake (2P: SPACE for P1, RIGHT SHIFT for P2) kicks the rear out for drift starts.
+- BOOST (1P): hold SHIFT — costs gauge (drains 27%/s, refills 3.5%/s while drifting,
+  starts at 100). **Turbo-only**: `stockTurbo` cars boost out of the box, others need a
+  TURBO KIT upgrade (LV.1+); `noTurbo` cars (AE86, AE85) can never boost. While boosting,
+  handling is penalized (turnRate ×0.92, gripResponse ×0.85) — only for SHIFT boost, never
+  for drifting. HUD gauge shows "NO TURBO" for cars without one. 2P has no boost by design.
 - Grip/brake multipliers are modulated by weather (§2.2).
 
 Top-down, no suspension model. If a change makes the car "feel the same" (§1.5), you touched a
@@ -326,7 +331,8 @@ variants) derive from upcoming curvature sign; 2P needs them mirrored on both mi
   `CHANGELOG.md`. In-game the title shows BUILD_TAG; a releases panel lists RELEASES.
 - Past versions: v1.0 launch, v1.1 (2P foundations, 2026-12-14), v1.2 THE LAST MOUNTAIN
   (Tsubaki + Shinji, 2026-12-15), v1.2.x fixes, v1.3 TANDEM BATTLE (full 2P rework),
-  v1.4 TUNED ECONOMY (economy rebalance, 2026-12-15).
+  v1.4 TUNED ECONOMY (economy rebalance, 2026-12-15), v1.5 TURBO BOOST (turbo-only
+  boost, boost handling penalty, price/gate retune, 2026-12-15).
 - Silent-fix rule: only bump for content/mode-level updates (§1.3).
 
 ### 5.9 External services
@@ -361,10 +367,11 @@ wataru 3000 · ryosuke 4000 · takeshi 5000 · mako 5500 · tsuyoshi 6000 · dai
 mako_sayuki 7000 · sudo 8500 · todo 9000 · kai 10000 · smiley 10500 · rival 13000 ·
 takumi 25000 · bunta 40000 · shinji 60000.
 
-**Cars:** starter cash 4,000 (was 15,000). Prices: ae85 7k, eg6 22k, rx7 25k, sw20 26k,
-s13 28k, ek9 34k, fd3s 40k, celica 44k, s15 46k, evo3 48k, r32 52k, evo4 55k (secrets
-price 0). REP gates: eg6 5k, s13 6k, rx7 10k, sw20 10k, ek9 15k, s15 18k, celica 20k,
-fd3s 20k, r32 24k, evo3 28k, evo4 32k; secrets takumi86 120k, b22b 150k, shinji-levin 200k.
+**Cars:** starter cash 4,000 (was 15,000). Prices (v1.5, ~+15%): ae85 8k, eg6 25k,
+rx7 29k, sw20 30k, s13 32k, ek9 39k, fd3s 46k, celica 51k, s15 53k, evo3 55k, r32 60k,
+evo4 63k (secrets price 0). REP gates: eg6 5k, s13 6k, rx7 10k, sw20 10k, ek9 15k,
+s15 18k, celica 20k, fd3s 20k, r32 24k, evo3 28k, evo4 32k; boss-range secrets
+(v1.5): takumi86 500k, b22b 650k, shinji-levin 800k.
 
 **Badges:** one-time money, trimmed to total ~¥100k across all 18 (first_win 1500 …
 final_boss 15000, legend 10000). `drift_king` threshold is 50,000 lifetime drift points.

@@ -5249,40 +5249,56 @@ border-radius: 0;
     if (race.practice || race.mode !== "single") return;
 
     const gap = race.distance - race.rivalDistance;
-    const longitudinalOverlap = 4.6;
-    const lateralOverlap = 1.25;
+    const longitudinalOverlap = 5.4;
+    const lateralOverlap = 1.45;
 
     if (Math.abs(gap) > longitudinalOverlap || Math.abs(race.lateral - race.rivalLateral) > lateralOverlap) {
       return;
     }
 
     const bully = race.bossRush || currentRival()?.id === "shinji";
-    const push = (bully ? 4.4 : 2.6) * dt;
-    if (race.lateral <= race.rivalLateral) {
-      race.lateral -= push;
-      race.rivalLateral += push * (bully ? 0.25 : 0.7);
-    } else {
-      race.lateral += push;
-      race.rivalLateral -= push * (bully ? 0.25 : 0.7);
+
+    // Contact depth — dead-center contact shoves much harder than a scrape.
+    const depth = 1 - Math.min(1, Math.abs(race.lateral - race.rivalLateral) / lateralOverlap);
+    const sideSign = race.lateral <= race.rivalLateral ? -1 : 1;
+    const push = (bully ? 4.4 : 3.2) * (0.55 + 0.45 * depth) * dt;
+
+    // Lateral shove — both cars react, the bully barely flinches.
+    race.lateral += sideSign * push;
+    race.rivalLateral -= sideSign * push * (bully ? 0.25 : 0.7);
+    race.lateral = clamp(race.lateral, -1.6, 1.6);
+    race.rivalLateral = clamp(race.rivalLateral, -1.6, 1.6);
+
+    // Real contact kicks the car sideways for a beat, not just position.
+    race.lateralVel += sideSign * depth * (bully ? 1.5 : 0.9) * dt * 8;
+
+    // Longitudinal bump — a faster car plowing into the one ahead shoves it
+    // forward and pays a little speed for its trouble.
+    if (Math.abs(gap) < 3.4 && Math.abs(race.rivalSpeed - race.speed) > 4) {
+      const faster = race.rivalSpeed > race.speed;
+      const bump = Math.min(12, Math.abs(race.rivalSpeed - race.speed) * 0.3) * dt;
+      if (faster) {
+        race.rivalSpeed -= bump * (bully ? 0.4 : 1);
+        race.speed += bump * 0.55;
+      } else {
+        race.speed -= bump;
+        race.rivalSpeed += bump * (bully ? 0.25 : 0.55);
+      }
     }
 
-    if (gap < 0) {
-      race.speed = Math.max(0, race.speed - 16 * dt);
-    } else {
-      race.rivalSpeed = Math.max(0, race.rivalSpeed - (bully ? 3 : 16) * dt);
-    }
-
-    race.shake = Math.max(race.shake, 1.6);
+    race.shake = Math.max(race.shake, 1.4 + depth * 1.2);
 
     spawnContactSparks(race.distance, race.lateral, race.rivalDistance, race.rivalLateral, 0.55, 2);
   }
 
   function collideTwoPlayers(dt) {
     const gap = race.distance - race.p2.distance;
-    if (Math.abs(gap) > 4.6) return;
-    if (Math.abs(race.lateral - race.p2.lateral) > 1.25) return;
+    if (Math.abs(gap) > 5.4) return;
+    if (Math.abs(race.lateral - race.p2.lateral) > 1.45) return;
 
-    const push = 2.6 * dt;
+    const depth = 1 - Math.min(1, Math.abs(race.lateral - race.p2.lateral) / 1.45);
+    const sideSign = race.lateral <= race.p2.lateral ? -1 : 1;
+    const push = 3.2 * (0.55 + 0.45 * depth) * dt;
     if (race.lateral <= race.p2.lateral) {
       race.lateral -= push;
       race.p2.lateral += push;
@@ -5290,6 +5306,7 @@ border-radius: 0;
       race.lateral += push;
       race.p2.lateral -= push;
     }
+    race.lateralVel += sideSign * depth * 0.9 * dt * 8;
 
     if (gap < 0) {
       race.speed = Math.max(0, race.speed - 16 * dt);
